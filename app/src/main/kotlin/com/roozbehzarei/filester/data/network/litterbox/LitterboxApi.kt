@@ -33,26 +33,29 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.io.buffered
+import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
-
-private const val LITTERBOX_URL = "https://litterbox.catbox.moe"
-private const val RETENTION_HOURS = 72L
 
 class LitterboxApi(
     private val client: HttpClient,
 ) {
-    fun uploadFile(file: PlatformFile): Flow<UploadResult<String>> =
+    fun uploadFile(
+        file: PlatformFile,
+        baseUrl: String,
+        ttl: Duration,
+    ): Flow<UploadResult<String>> =
         channelFlow {
             val mimeType = file.mimeType()?.toString() ?: "application/octet-stream"
             val fileSize = file.size()
             try {
                 val response: HttpResponse =
-                    client.post("${LITTERBOX_URL}/resources/internals/api.php") {
+                    client.post("$baseUrl/resources/internals/api.php") {
                         setBody(
                             MultiPartFormDataContent(
                                 formData {
                                     append("reqtype", "fileupload")
-                                    append("time", "${RETENTION_HOURS}h")
+                                    append("time", "${ttl.inWholeHours}h")
                                     append(
                                         "fileToUpload",
                                         InputProvider(fileSize) {
@@ -81,7 +84,7 @@ class LitterboxApi(
                     send(
                         UploadResult.Success(
                             body,
-                            System.currentTimeMillis() + RETENTION_HOURS.hours.inWholeMilliseconds,
+                            Clock.System.now().toEpochMilliseconds() + ttl.inWholeMilliseconds,
                         ),
                     )
                 } else {

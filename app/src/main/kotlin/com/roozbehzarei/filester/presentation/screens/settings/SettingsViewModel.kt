@@ -12,8 +12,9 @@ package com.roozbehzarei.filester.presentation.screens.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.roozbehzarei.filester.domain.model.HostProvider
+import com.roozbehzarei.filester.domain.model.Host
 import com.roozbehzarei.filester.domain.model.Theme
+import com.roozbehzarei.filester.domain.repository.HostRepository
 import com.roozbehzarei.filester.domain.repository.UserPreferencesRepository
 import com.roozbehzarei.filester.getMonitoringConsent
 import com.roozbehzarei.filester.setMonitoringConsent
@@ -27,6 +28,7 @@ import kotlinx.coroutines.launch
 
 class SettingsViewModel(
     private val userPreferencesRepository: UserPreferencesRepository,
+    private val hostRepository: HostRepository,
 ) : ViewModel() {
     // The monitoring SDK persists consent itself, so it is the source of truth rather than a
     // preference of our own; this only mirrors it so the switch can recompose.
@@ -39,14 +41,15 @@ class SettingsViewModel(
                 getThemePreference(),
                 getTelemetryPreference(),
                 monitoringConsent,
-                getHostProviderPreference(),
-            ) { isDynamicColor, themeMode, isTelemetryEnabled, isMonitoringEnabled, hostProvider ->
+                hostRepository.getActiveHostPreference(),
+            ) { isDynamicColor, themeMode, isTelemetryEnabled, isMonitoringEnabled, activeHost ->
                 SettingsUiState(
                     themeMode = themeMode,
                     isDynamicColor = isDynamicColor,
                     isTelemetryEnabled = isTelemetryEnabled,
                     isMonitoringEnabled = isMonitoringEnabled,
-                    hostProvider = hostProvider,
+                    activeHost = activeHost,
+                    hostsList = hostRepository.getHosts(),
                 )
             }.stateIn(
                 scope = viewModelScope,
@@ -57,7 +60,7 @@ class SettingsViewModel(
                         isDynamicColor = false,
                         isTelemetryEnabled = false,
                         isMonitoringEnabled = monitoringConsent.value,
-                        hostProvider = HostProvider.LITTERBOX,
+                        activeHost = Host.Hosted.LITTERBOX,
                     ),
             )
         }
@@ -90,9 +93,9 @@ class SettingsViewModel(
             }
     }
 
-    fun saveHostProviderPref(hostProvider: HostProvider) {
+    fun saveHostProviderPref(host: Host) {
         viewModelScope.launch {
-            userPreferencesRepository.saveHostProviderPreference(hostProvider)
+            hostRepository.saveActiveHostPreference(host.id)
         }
     }
 }

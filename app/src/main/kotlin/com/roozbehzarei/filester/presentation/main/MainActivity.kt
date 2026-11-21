@@ -54,7 +54,7 @@ class MainActivity : AppCompatActivity() {
                 dynamicColor = uiState.isDynamicColor,
                 darkTheme = isDarkTheme,
             ) {
-                FilesterApp(context = this)
+                FilesterApp()
             }
         }
     }

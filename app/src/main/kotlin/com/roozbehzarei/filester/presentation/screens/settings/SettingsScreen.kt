@@ -17,11 +17,11 @@ import android.content.Intent
 import android.os.Build
 import android.os.LocaleList
 import android.widget.Toast
-import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,6 +41,7 @@ import androidx.compose.material.icons.outlined.ModeNight
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -68,8 +69,9 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.roozbehzarei.filester.BuildConfig
 import com.roozbehzarei.filester.R
-import com.roozbehzarei.filester.domain.model.HostProvider
+import com.roozbehzarei.filester.domain.model.Host
 import com.roozbehzarei.filester.domain.model.Theme
+import com.roozbehzarei.filester.presentation.components.AppBar
 import com.roozbehzarei.filester.presentation.components.SingleChoiceDialog
 import com.roozbehzarei.filester.presentation.theme.FilesterAppTheme
 import org.koin.compose.viewmodel.koinViewModel
@@ -77,6 +79,8 @@ import java.util.Locale
 
 @Composable
 fun SettingsScreen(
+    onNavigateUp: () -> Unit,
+    onConfigureHost: (Host.SelfHosted) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
@@ -87,18 +91,20 @@ fun SettingsScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     SettingsContent(
-        modifier = modifier.verticalScroll(rememberScrollState()),
+        modifier = modifier,
         uiState = uiState,
         appLocales = appLocales,
         currentAppLocale = currentLocale,
+        onNavigateUp = onNavigateUp,
         onThemeChange = { viewModel.saveThemeModePref(it) },
         onDynamicColorChange = { viewModel.saveDynamicColorPref(it) },
         onTelemetryChange = { viewModel.saveTelemetryPref(it) },
         onMonitoringChange = { viewModel.saveMonitoringPref(it) },
         onHostProviderChange = { viewModel.saveHostProviderPref(it) },
-        onHostWebsiteClick = { provider ->
+        onConfigureSelfHostedInstance = onConfigureHost,
+        onHostWebsiteClick = { host ->
             try {
-                context.startActivity(Intent(Intent.ACTION_VIEW, provider.websiteUrl.toUri()))
+                context.startActivity(Intent(Intent.ACTION_VIEW, host.websiteUrl.toUri()))
             } catch (_: ActivityNotFoundException) {
                 Toast
                     .makeText(
@@ -116,17 +122,18 @@ private fun SettingsContent(
     uiState: SettingsUiState,
     appLocales: List<Locale>,
     currentAppLocale: Locale,
+    onNavigateUp: () -> Unit,
     onThemeChange: (Theme) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
     onTelemetryChange: (Boolean) -> Unit,
     onMonitoringChange: (Boolean) -> Unit,
-    onHostProviderChange: (HostProvider) -> Unit,
-    onHostWebsiteClick: (HostProvider) -> Unit,
+    onHostProviderChange: (Host) -> Unit,
+    onConfigureSelfHostedInstance: (Host.SelfHosted) -> Unit,
+    onHostWebsiteClick: (Host.Hosted) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val resources = LocalResources.current
     var shouldShowLanguageDialog by remember { mutableStateOf(false) }
-    var shouldShowHostingDialog by remember { mutableStateOf(false) }
+    var shouldShowHostBottomSheet by remember { mutableStateOf(false) }
 
     if (shouldShowLanguageDialog) {
         SingleChoiceDialog(
@@ -142,142 +149,168 @@ private fun SettingsContent(
         )
     }
 
-    if (shouldShowHostingDialog) {
-        SingleChoiceDialog(
-            title = stringResource(R.string.settings_label_hosting_service),
-            options = HostProvider.entries,
-            initialSelection = uiState.hostProvider,
-            optionLabel = { provider -> resources.getString(provider.labelRes) },
-            optionDescription = { provider -> resources.getString(provider.descriptionRes) },
-            onDismissRequest = { shouldShowHostingDialog = false },
-            onConfirm = { selectedProvider ->
-                onHostProviderChange(selectedProvider)
+    if (shouldShowHostBottomSheet) {
+        HostSelectionBottomSheet(
+            hosts = uiState.hostsList,
+            activeHost = uiState.activeHost,
+            onDismissRequest = { shouldShowHostBottomSheet = false },
+            onApplyHostedHost = { selectedHost ->
+                onHostProviderChange(selectedHost)
+                shouldShowHostBottomSheet = false
             },
-            onOptionLinkClick = onHostWebsiteClick,
-            applyOnSelect = true,
+            onConfigureSelfHostedInstance = { selectedHost ->
+                onConfigureSelfHostedInstance(selectedHost)
+                shouldShowHostBottomSheet = false
+            },
+            onHostWebsiteClick = onHostWebsiteClick,
         )
     }
-    Column(modifier = modifier) {
-        SettingsItem(
+
+    Scaffold(
+        modifier = modifier.padding(8.dp),
+        topBar = {
+            AppBar(
+                title = stringResource(R.string.settings),
+                onNavigateUp = onNavigateUp,
+            )
+        },
+    ) { innerPadding ->
+        Column(
             modifier =
                 Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp)
-                    .defaultMinSize(minHeight = 64.dp),
-            title = stringResource(R.string.settings_label_hosting_service),
-            description = stringResource(uiState.hostProvider.labelRes),
-            icon = Icons.Outlined.Cloud,
-            options = null,
-            onClick = { shouldShowHostingDialog = true },
+                    .consumeWindowInsets(innerPadding)
+                    .padding(innerPadding)
+                    .verticalScroll(rememberScrollState()),
         )
-        SettingsItem(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp)
-                    .defaultMinSize(minHeight = 64.dp),
-            title = stringResource(R.string.settings_label_language),
-            description = currentAppLocale.displayLanguage,
-            icon = Icons.Outlined.Language,
-            options = null,
-            onClick = { shouldShowLanguageDialog = true },
-        )
-        SettingsItem(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp)
-                    .defaultMinSize(minHeight = 64.dp),
-            title = stringResource(R.string.settings_label_theme),
-            description =
-                when (uiState.themeMode) {
-                    Theme.Light -> stringResource(R.string.settings_label_light)
-                    Theme.Dark -> stringResource(R.string.settings_label_dark)
-                    Theme.Default -> stringResource(R.string.settings_label_system_default)
-                },
-            maxLines = 1,
-            icon = Icons.Outlined.BrightnessMedium,
-            options = { modifier ->
-                val options =
-                    listOf(
-                        Icons.Outlined.LightMode,
-                        Icons.Outlined.Contrast,
-                        Icons.Outlined.ModeNight,
-                    )
-                SingleChoiceSegmentedButtonRow(modifier = modifier) {
-                    options.forEachIndexed { index, icon ->
-                        SegmentedButton(
-                            shape =
-                                SegmentedButtonDefaults.itemShape(
-                                    index = index,
-                                    count = options.size,
-                                ),
-                            onClick = { onThemeChange(Theme.fromIndexOrDefault(index)) },
-                            selected = index == uiState.themeMode.index,
-                            label = { Icon(icon, null) },
+        {
+            SettingsItem(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp)
+                        .defaultMinSize(minHeight = 64.dp),
+                title = stringResource(R.string.settings_label_hosting_service),
+                description =
+                    stringResource(
+                        when (uiState.activeHost) {
+                            is Host.Hosted -> R.string.settings_host_hosted_label
+                            is Host.SelfHosted -> R.string.settings_host_self_hosted_label
+                        },
+                        uiState.activeHost.label,
+                    ),
+                icon = Icons.Outlined.Cloud,
+                options = null,
+                onClick = { shouldShowHostBottomSheet = true },
+            )
+            SettingsItem(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp)
+                        .defaultMinSize(minHeight = 64.dp),
+                title = stringResource(R.string.settings_label_language),
+                description = currentAppLocale.displayLanguage,
+                icon = Icons.Outlined.Language,
+                options = null,
+                onClick = { shouldShowLanguageDialog = true },
+            )
+            SettingsItem(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp)
+                        .defaultMinSize(minHeight = 64.dp),
+                title = stringResource(R.string.settings_label_theme),
+                description =
+                    when (uiState.themeMode) {
+                        Theme.Light -> stringResource(R.string.settings_label_light)
+                        Theme.Dark -> stringResource(R.string.settings_label_dark)
+                        Theme.Default -> stringResource(R.string.settings_label_system_default)
+                    },
+                maxLines = 1,
+                icon = Icons.Outlined.BrightnessMedium,
+                options = { modifier ->
+                    val options =
+                        listOf(
+                            Icons.Outlined.LightMode,
+                            Icons.Outlined.Contrast,
+                            Icons.Outlined.ModeNight,
                         )
+                    SingleChoiceSegmentedButtonRow(modifier = modifier) {
+                        options.forEachIndexed { index, icon ->
+                            SegmentedButton(
+                                shape =
+                                    SegmentedButtonDefaults.itemShape(
+                                        index = index,
+                                        count = options.size,
+                                    ),
+                                onClick = { onThemeChange(Theme.fromIndexOrDefault(index)) },
+                                selected = index == uiState.themeMode.index,
+                                label = { Icon(icon, null) },
+                            )
+                        }
                     }
-                }
-            },
-            onClick = null,
-        )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            SettingsItem(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp)
-                        .defaultMinSize(minHeight = 64.dp),
-                title = stringResource(R.string.settings_label_dynamic_colors),
-                description = stringResource(R.string.settings_description_dynamic_colors),
-                icon = Icons.Outlined.Palette,
-                options = { modifier ->
-                    Switch(
-                        modifier = modifier,
-                        checked = uiState.isDynamicColor,
-                        onCheckedChange = { onDynamicColorChange(it) },
-                    )
                 },
                 onClick = null,
             )
-        }
-        if (BuildConfig.FLAVOR == "proprietary") {
-            SettingsItem(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp)
-                        .defaultMinSize(minHeight = 64.dp),
-                title = stringResource(R.string.settings_label_crash_report),
-                description = stringResource(R.string.settings_description_crash_report),
-                icon = Icons.Outlined.BugReport,
-                options = { modifier ->
-                    Switch(
-                        modifier = modifier,
-                        checked = uiState.isMonitoringEnabled,
-                        onCheckedChange = { onMonitoringChange(it) },
-                    )
-                },
-                onClick = null,
-            )
-            SettingsItem(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp)
-                        .defaultMinSize(minHeight = 64.dp),
-                title = stringResource(R.string.settings_label_telemetry),
-                description = stringResource(R.string.settings_description_telemetry),
-                icon = Icons.Outlined.Analytics,
-                options = { modifier ->
-                    Switch(
-                        modifier = modifier,
-                        checked = uiState.isTelemetryEnabled,
-                        onCheckedChange = { onTelemetryChange(it) },
-                    )
-                },
-                onClick = null,
-            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                SettingsItem(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp)
+                            .defaultMinSize(minHeight = 64.dp),
+                    title = stringResource(R.string.settings_label_dynamic_colors),
+                    description = stringResource(R.string.settings_description_dynamic_colors),
+                    icon = Icons.Outlined.Palette,
+                    options = { modifier ->
+                        Switch(
+                            modifier = modifier,
+                            checked = uiState.isDynamicColor,
+                            onCheckedChange = { onDynamicColorChange(it) },
+                        )
+                    },
+                    onClick = null,
+                )
+            }
+            if (BuildConfig.FLAVOR == "proprietary") {
+                SettingsItem(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp)
+                            .defaultMinSize(minHeight = 64.dp),
+                    title = stringResource(R.string.settings_label_crash_report),
+                    description = stringResource(R.string.settings_description_crash_report),
+                    icon = Icons.Outlined.BugReport,
+                    options = { modifier ->
+                        Switch(
+                            modifier = modifier,
+                            checked = uiState.isMonitoringEnabled,
+                            onCheckedChange = { onMonitoringChange(it) },
+                        )
+                    },
+                    onClick = null,
+                )
+                SettingsItem(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp)
+                            .defaultMinSize(minHeight = 64.dp),
+                    title = stringResource(R.string.settings_label_telemetry),
+                    description = stringResource(R.string.settings_description_telemetry),
+                    icon = Icons.Outlined.Analytics,
+                    options = { modifier ->
+                        Switch(
+                            modifier = modifier,
+                            checked = uiState.isTelemetryEnabled,
+                            onCheckedChange = { onTelemetryChange(it) },
+                        )
+                    },
+                    onClick = null,
+                )
+            }
         }
     }
 }
@@ -334,32 +367,6 @@ private fun SettingsItem(
     }
 }
 
-@get:StringRes
-private val HostProvider.labelRes: Int
-    get() =
-        when (this) {
-            HostProvider.LITTERBOX -> R.string.settings_hosting_service_litterbox
-            HostProvider.UGUU -> R.string.settings_hosting_service_uguu
-            HostProvider.X0 -> R.string.settings_hosting_service_x0
-        }
-
-private val HostProvider.websiteUrl: String
-    get() =
-        when (this) {
-            HostProvider.LITTERBOX -> "https://litterbox.catbox.moe/"
-            HostProvider.UGUU -> "https://uguu.se/"
-            HostProvider.X0 -> "https://x0.at/"
-        }
-
-@get:StringRes
-private val HostProvider.descriptionRes: Int
-    get() =
-        when (this) {
-            HostProvider.LITTERBOX -> R.string.settings_hosting_service_litterbox_description
-            HostProvider.UGUU -> R.string.settings_hosting_service_uguu_description
-            HostProvider.X0 -> R.string.settings_hosting_service_x0_description
-        }
-
 private fun getApplicationLocales(context: Context): List<Locale> {
     val locales =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -393,16 +400,19 @@ private fun SettingsContentPreview() {
                         isDynamicColor = false,
                         isTelemetryEnabled = false,
                         isMonitoringEnabled = true,
-                        hostProvider = HostProvider.LITTERBOX,
+                        activeHost = Host.Hosted.UGUU,
+                        hostsList = Host.Hosted.entries,
                     )
                 ),
                 appLocales = emptyList(),
                 currentAppLocale = LocalConfiguration.current.locales.get(0),
+                onNavigateUp = {},
                 onThemeChange = {},
                 onDynamicColorChange = {},
                 onTelemetryChange = {},
                 onMonitoringChange = {},
                 onHostProviderChange = {},
+                onConfigureSelfHostedInstance = {},
                 onHostWebsiteClick = {},
             )
         }

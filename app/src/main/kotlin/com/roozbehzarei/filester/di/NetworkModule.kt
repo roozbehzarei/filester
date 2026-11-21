@@ -10,6 +10,7 @@
 
 package com.roozbehzarei.filester.di
 
+import android.annotation.SuppressLint
 import com.roozbehzarei.filester.BuildConfig
 import com.roozbehzarei.filester.data.network.litterbox.LitterboxApi
 import com.roozbehzarei.filester.data.network.uguu.UguuApi
@@ -28,9 +29,32 @@ import kotlinx.serialization.json.Json
 import org.koin.dsl.module
 import org.koin.plugin.module.dsl.create
 import org.koin.plugin.module.dsl.single
+import java.security.cert.X509Certificate
+import javax.net.ssl.X509TrustManager
 
 private fun createHttpClient(): HttpClient =
     HttpClient(CIO) {
+        if (BuildConfig.DEBUG) {
+            engine {
+                https {
+                    trustManager =
+                        @SuppressLint("CustomX509TrustManager")
+                        object : X509TrustManager {
+                            override fun checkClientTrusted(
+                                chain: Array<out X509Certificate>?,
+                                authType: String?,
+                            ) = Unit
+
+                            override fun checkServerTrusted(
+                                chain: Array<out X509Certificate>?,
+                                authType: String?,
+                            ) = Unit
+
+                            override fun getAcceptedIssuers(): Array<out X509Certificate?> = emptyArray()
+                        }
+                }
+            }
+        }
         if (BuildConfig.DEBUG) {
             install(Logging) {
                 logger = Logger.ANDROID

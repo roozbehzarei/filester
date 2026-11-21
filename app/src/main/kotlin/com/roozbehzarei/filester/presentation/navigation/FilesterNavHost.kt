@@ -18,34 +18,24 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
-import androidx.navigation3.runtime.NavBackStack
-import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import org.koin.compose.navigation3.koinEntryProvider
-import org.koin.core.annotation.KoinExperimentalAPI
+import com.roozbehzarei.filester.presentation.screens.about.AboutScreen
+import com.roozbehzarei.filester.presentation.screens.hostconfig.HostConfigurationScreen
+import com.roozbehzarei.filester.presentation.screens.settings.SettingsScreen
+import com.roozbehzarei.filester.presentation.screens.uploads.UploadsScreen
+import org.koin.compose.viewmodel.koinViewModel
 
-/**
- * Serves as the navigation host for the application using Navigation 3.
- *
- * Uses type-safe navigation with dedicated route classes/objects implementing [NavKey],
- * integrated with Koin entry providers and entry decorators for ViewModel and state retention.
- *
- * @param backStack Navigation back stack containing the current stack of [NavKey] entries
- * @param onBack Callback invoked when navigating back
- * @param modifier Optional modifier for the layout
- */
-@OptIn(KoinExperimentalAPI::class)
 @Composable
 fun FilesterNavHost(
-    backStack: NavBackStack<NavKey>,
-    onBack: () -> Unit,
+    navigator: Navigator,
     modifier: Modifier = Modifier,
 ) {
     NavDisplay(
-        backStack = backStack,
+        backStack = navigator.backStack,
         modifier = modifier,
-        onBack = onBack,
+        onBack = navigator::goBack,
         entryDecorators =
             listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
@@ -59,6 +49,38 @@ fun FilesterNavHost(
             slideInHorizontally(initialOffsetX = { -it }) + fadeIn() togetherWith
                 slideOutHorizontally(targetOffsetX = { it }) + fadeOut()
         },
-        entryProvider = koinEntryProvider(),
+        predictivePopTransitionSpec = { _ ->
+            slideInHorizontally(initialOffsetX = { -it }) + fadeIn() togetherWith
+                slideOutHorizontally(targetOffsetX = { it }) + fadeOut()
+        },
+        entryProvider =
+            entryProvider {
+                entry<UploadsRoute> {
+                    UploadsScreen(
+                        onNavigateToSettings = { navigator.navigate(SettingsRoute) },
+                        onNavigateToAbout = { navigator.navigate(AboutRoute) },
+                    )
+                }
+                entry<SettingsRoute> {
+                    SettingsScreen(
+                        onNavigateUp = navigator::goBack,
+                        onConfigureHost = { host ->
+                            navigator.navigate(HostConfigurationRoute(host.id))
+                        },
+                    )
+                }
+                entry<HostConfigurationRoute> { key ->
+                    HostConfigurationScreen(
+                        hostId = key.hostId,
+                        viewModel = koinViewModel(),
+                        onNavigateUp = navigator::goBack,
+                    )
+                }
+                entry<AboutRoute> {
+                    AboutScreen(
+                        onNavigateUp = navigator::goBack,
+                    )
+                }
+            },
     )
 }

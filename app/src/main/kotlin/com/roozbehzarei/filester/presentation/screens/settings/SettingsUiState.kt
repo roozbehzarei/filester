@@ -10,7 +10,7 @@
 
 package com.roozbehzarei.filester.presentation.screens.settings
 
-import com.roozbehzarei.filester.domain.model.HostProvider
+import com.roozbehzarei.filester.domain.model.Host
 import com.roozbehzarei.filester.domain.model.Theme
 
 data class SettingsUiState(
@@ -18,5 +18,6 @@ data class SettingsUiState(
     val isDynamicColor: Boolean,
     val isTelemetryEnabled: Boolean,
     val isMonitoringEnabled: Boolean,
-    val hostProvider: HostProvider,
+    val activeHost: Host,
+    val hostsList: List<Host> = emptyList(),
 )

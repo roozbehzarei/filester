@@ -14,6 +14,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.roozbehzarei.filester.BuildConfig
 import com.roozbehzarei.filester.R
+import com.roozbehzarei.filester.presentation.components.AppBar
 import com.roozbehzarei.filester.presentation.components.rememberCustomTabsIntent
 import com.roozbehzarei.filester.presentation.theme.FilesterAppTheme
 
@@ -59,71 +62,93 @@ private enum class AboutUrls(
 }
 
 @Composable
-fun AboutScreen(modifier: Modifier = Modifier) {
+fun AboutScreen(
+    onNavigateUp: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     val intent = rememberCustomTabsIntent()
 
-    AboutContent(modifier = modifier, onDonateClick = {
-        val uri = AboutUrls.DONATE.link.toUri()
-        intent.launchUrl(
-            context,
-            uri,
-        )
-    }, onPrivacyPolicyClick = {
-        val uri =
-            AboutUrls.PRIVACY_POLICY.link
-                .toUri()
-                .buildUpon()
-                .appendQueryParameter("standalone", "true")
-                .build()
-        intent.launchUrl(context, uri)
-    })
+    AboutContent(
+        modifier = modifier,
+        onNavigateUp = onNavigateUp,
+        onDonateClick = {
+            val uri = AboutUrls.DONATE.link.toUri()
+            intent.launchUrl(
+                context,
+                uri,
+            )
+        },
+        onPrivacyPolicyClick = {
+            val uri =
+                AboutUrls.PRIVACY_POLICY.link
+                    .toUri()
+                    .buildUpon()
+                    .appendQueryParameter("standalone", "true")
+                    .build()
+            intent.launchUrl(context, uri)
+        },
+    )
 }
 
 @Composable
 private fun AboutContent(
+    onNavigateUp: () -> Unit,
     onDonateClick: () -> Unit,
     onPrivacyPolicyClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val screenWidth = LocalWindowInfo.current.containerSize.width.dp
 
-    Column(
+    Scaffold(
         modifier = modifier.padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Image(
-            modifier = Modifier.width(screenWidth * 0.2f),
-            painter = painterResource(id = R.drawable.ic_filester),
-            contentDescription = null,
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
-        Text(
-            text = BuildConfig.VERSION_NAME,
-            style = MaterialTheme.typography.bodySmall,
-        )
-        Spacer(modifier = Modifier.weight(1f))
-        Row {
-            AboutActionButton(
-                modifier = Modifier.weight(1f),
-                icon = Icons.Outlined.FavoriteBorder,
-                label = stringResource(R.string.about_button_donate),
-                onClick = onDonateClick,
+        topBar = {
+            AppBar(
+                title = stringResource(R.string.main_menu_about),
+                onNavigateUp = onNavigateUp,
             )
-            AboutActionButton(
-                modifier = Modifier.weight(1f),
-                icon = Icons.Outlined.PrivacyTip,
-                label = stringResource(R.string.about_button_privacy_policy),
-                onClick = onPrivacyPolicyClick,
+        },
+    ) { innerPadding ->
+        Column(
+            modifier =
+                Modifier
+                    .consumeWindowInsets(innerPadding)
+                    .padding(innerPadding),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Image(
+                modifier = Modifier.width(screenWidth * 0.2f),
+                painter = painterResource(id = R.drawable.ic_filester),
+                contentDescription = null,
             )
-        }
-        Card(modifier = Modifier.fillMaxWidth()) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
             Text(
-                modifier = Modifier.padding(12.dp),
-                text = stringResource(R.string.about_text_copyleft),
-                style = MaterialTheme.typography.labelMedium,
+                text = BuildConfig.VERSION_NAME,
+                style = MaterialTheme.typography.bodySmall,
             )
+            Spacer(modifier = Modifier.weight(1f))
+            Row {
+                AboutActionButton(
+                    modifier = Modifier.weight(1f),
+                    icon = Icons.Outlined.FavoriteBorder,
+                    label = stringResource(R.string.about_button_donate),
+                    onClick = onDonateClick,
+                )
+                AboutActionButton(
+                    modifier = Modifier.weight(1f),
+                    icon = Icons.Outlined.PrivacyTip,
+                    label = stringResource(R.string.about_button_privacy_policy),
+                    onClick = onPrivacyPolicyClick,
+                )
+            }
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    modifier = Modifier.padding(12.dp),
+                    text = stringResource(R.string.about_text_copyleft),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
         }
     }
 }
@@ -160,6 +185,7 @@ private fun AboutContentPreview() {
         Surface {
             AboutContent(
                 modifier = Modifier.fillMaxSize(),
+                onNavigateUp = {},
                 onDonateClick = {},
                 onPrivacyPolicyClick = {},
             )

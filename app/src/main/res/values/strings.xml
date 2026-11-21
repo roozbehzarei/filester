@@ -17,7 +17,10 @@ You may obtain a copy of the License at
     <string name="notification_channel_id" translatable="false">filester_notification_id</string>
     <string name="cancel">Cancel</string>
     <string name="apply">Apply</string>
+    <string name="next">Next</string>
+    <string name="save">Save</string>
     <string name="close">Close</string>
+    <string name="upload">Upload</string>
     <string name="toast_app_not_found">No app found to open link</string>
     <string name="title_upload_error">Upload failed</string>
 
@@ -45,6 +48,31 @@ You may obtain a copy of the License at
     <string name="main_text_expires_soon">Expires soon</string>
     <string name="main_text_expired">Expired</string>
 
+    <!-- Upload Policy Sheet -->
+    <string name="upload_policy_title">Upload options</string>
+    <string name="upload_policy_subtitle" translatable="false">%1$s • %2$s</string>
+    <string name="upload_policy_ttl_label">Expires after</string>
+    <plurals name="upload_policy_ttl_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="upload_policy_ttl_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="upload_policy_ttl_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="upload_policy_oneshot_label">One-time download</string>
+    <string name="upload_policy_oneshot_description">Delete the file after it is downloaded once</string>
+    <string name="upload_policy_max_downloads_label">Max downloads</string>
+    <string name="upload_policy_max_downloads_placeholder" translatable="false">0</string>
+    <string name="upload_policy_max_downloads_supporting">0 for unlimited downloads</string>
+    <string name="upload_policy_max_downloads_disabled_oneshot">Disabled while one-time download is enabled</string>
+    <string name="upload_policy_max_downloads_error_invalid">Enter 0 or a positive number</string>
+    <string name="upload_policy_clear_max_downloads">Reset to unlimited</string>
+
     <!-- About Screen -->
     <string name="about_text_copyleft" translatable="false">Copyleft © 2026 by Roozbeh Zarei</string>
     <string name="about_button_donate">Donate</string>
@@ -53,8 +81,13 @@ You may obtain a copy of the License at
     <!-- Settings Screen -->
     <string name="settings_label_hosting_service">File hosting service</string>
     <string name="settings_action_open_website">Open %1$s website</string>
+    <string name="settings_host_category_hosted">Hosted</string>
+    <string name="settings_host_category_self_hosted">Self-hosted</string>
+    <string name="settings_host_hosted_label">Hosted %1$s</string>
+    <string name="settings_host_self_hosted_label">Self-hosted %1$s</string>
+    <string name="settings_host_self_hosted_description">Connect to your own %1$s instance</string>
     <string name="settings_hosting_service_litterbox" translatable="false">Litterbox</string>
-    <string name="settings_hosting_service_litterbox_description">• The maximum allowed file size is 1 GB\n• Files expire after 72 hours\n✗ exe, scr, cpl, doc*, and jar extensions are not allowed</string>
+    <string name="settings_hosting_service_litterbox_description">• The maximum allowed file size is 1 GB\n• Files expire after up to 72 hours\n✗ exe, scr, cpl, doc*, and jar extensions are not allowed</string>
     <string name="settings_hosting_service_uguu" translatable="false">Uguu</string>
     <string name="settings_hosting_service_uguu_description">• The maximum allowed file size is 128 MiB\n• Files expire after 3 hours\n✗ zip, 7z, rar, pdf, exe, msi, html, svg and jar extensions are not allowed</string>
     <string name="settings_hosting_service_x0" translatable="false">x0</string>
@@ -70,6 +103,22 @@ You may obtain a copy of the License at
     <string name="settings_description_telemetry">Share anonymous usage data to help us understand how the app is used and improve features.</string>
     <string name="settings_label_crash_report">Diagnostics</string>
     <string name="settings_description_crash_report">Send anonymous crash reports and performance data so we can fix bugs and improve stability.</string>
+
+    <!-- Host Configuration Screen -->
+    <string name="host_config_title">Configure host</string>
+    <string name="host_config_title_with_name">Configure %1$s</string>
+    <string name="host_config_section_requirements">Requirements</string>
+    <string name="host_config_requirement_version">Compatible with version %1$s</string>
+    <string name="host_config_requirement_version_range">Compatible with versions %1$s to %2$s</string>
+    <string name="host_config_label_base_url">Base URL</string>
+    <string name="host_config_placeholder_base_url" translatable="false">https://files.example.com</string>
+    <string name="host_config_supporting_base_url">Enter the root URL without an upload path</string>
+    <string name="host_config_section_authentication">Authentication</string>
+    <string name="host_config_label_api_key">API key</string>
+    <string name="host_config_label_username">Username</string>
+    <string name="host_config_label_password">Password</string>
+    <string name="host_config_error_url_required">Base URL is required</string>
+    <string name="host_config_error_url_invalid">Enter a valid http:// or https:// URL</string>
 
     <!-- Notifications -->
     <string name="notif_label_channel_name">Upload progress status</string>

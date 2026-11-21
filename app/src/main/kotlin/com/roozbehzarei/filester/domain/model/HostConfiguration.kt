@@ -10,15 +10,10 @@
 
 package com.roozbehzarei.filester.domain.model
 
-enum class HostProvider(
-    val id: String,
-) {
-    LITTERBOX("litterbox"),
-    UGUU("uguu"),
-    X0("x0"),
-    ;
+import kotlinx.serialization.Serializable
 
-    companion object {
-        fun fromId(id: String?): HostProvider? = entries.firstOrNull { it.id == id || it.name == id }
-    }
-}
+@Serializable
+data class HostConfiguration(
+    val baseUrl: String,
+    val authentication: Set<HostAuthentication>,
+)

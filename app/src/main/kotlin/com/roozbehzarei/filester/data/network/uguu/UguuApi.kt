@@ -23,6 +23,7 @@ import io.ktor.client.plugins.onUpload
 import io.ktor.client.request.forms.InputProvider
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
+import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
@@ -32,21 +33,21 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.io.buffered
-import kotlin.time.Duration.Companion.hours
-
-private const val UGUU_URL = "https://uguu.se/upload"
-private const val RETENTION_HOURS = 3L
 
 class UguuApi(
     private val client: HttpClient,
 ) {
-    fun uploadFile(file: PlatformFile): Flow<UploadResult<String>> =
+    fun uploadFile(
+        file: PlatformFile,
+        baseUrl: String,
+    ): Flow<UploadResult<String>> =
         channelFlow {
             val mimeType = file.mimeType()?.toString() ?: "application/octet-stream"
             val fileSize = file.size()
             try {
                 val response: HttpResponse =
-                    client.post(UGUU_URL) {
+                    client.post("$baseUrl/upload") {
+                        parameter("output", "json")
                         setBody(
                             MultiPartFormDataContent(
                                 formData {
@@ -74,12 +75,7 @@ class UguuApi(
                 val uploadedUrl = responseBody.files?.firstOrNull()?.url
 
                 if (responseBody.success && !uploadedUrl.isNullOrBlank()) {
-                    send(
-                        UploadResult.Success(
-                            uploadedUrl,
-                            System.currentTimeMillis() + RETENTION_HOURS.hours.inWholeMilliseconds,
-                        ),
-                    )
+                    send(UploadResult.Success(uploadedUrl))
                 } else {
                     send(UploadResult.Error())
                 }

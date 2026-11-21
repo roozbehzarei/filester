@@ -20,12 +20,12 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.roozbehzarei.filester.BuildConfig
 import com.roozbehzarei.filester.R
+import com.roozbehzarei.filester.data.mapper.toUploadRequest
 import com.roozbehzarei.filester.domain.model.File
-import com.roozbehzarei.filester.domain.model.HostProvider
 import com.roozbehzarei.filester.domain.model.UploadResult
 import com.roozbehzarei.filester.domain.repository.FileRepository
+import com.roozbehzarei.filester.domain.repository.HostRepository
 import com.roozbehzarei.filester.domain.service.AnalyticsService
-import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.mimeType
 import io.github.vinceglb.filekit.name
 import io.github.vinceglb.filekit.releaseBookmark
@@ -42,6 +42,7 @@ class UploadWorker(
     context: Context,
     private val notificationFactory: UploadNotificationFactory,
     private val fileRepository: FileRepository,
+    private val hostRepository: HostRepository,
     private val analyticsService: AnalyticsService,
     params: WorkerParameters,
 ) : CoroutineWorker(context, params) {
@@ -57,18 +58,15 @@ class UploadWorker(
             ),
         )
 
-        val inputFile = PlatformFile(inputData.getString(KEY_FILE_PATH) ?: return Result.failure())
+        val uploadRequest = inputData.toUploadRequest(hostRepository) ?: return Result.failure()
         try {
-            val hostProvider =
-                HostProvider.fromId(inputData.getString(KEY_HOST_PROVIDER))
-                    ?: return Result.failure()
             val fileName =
-                inputFile.name.takeIf { it.isNotBlank() } ?: "file_${System.currentTimeMillis()}"
-            val fileSize = inputFile.size().takeIf { it >= 0 } ?: return Result.failure()
-            val fileType = inputFile.mimeType()?.toString()
+                uploadRequest.file.name.takeIf { it.isNotBlank() } ?: "file_${System.currentTimeMillis()}"
+            val fileSize = uploadRequest.file.size().takeIf { it >= 0 } ?: return Result.failure()
+            val fileType = uploadRequest.file.mimeType()?.toString()
             val result =
                 fileRepository
-                    .uploadFile(inputFile, hostProvider)
+                    .uploadFile(uploadRequest)
                     .onEach { result ->
                         if (result is UploadResult.Loading) {
                             setForeground(
@@ -141,7 +139,7 @@ class UploadWorker(
             if (BuildConfig.DEBUG) e.printStackTrace()
             return Result.failure()
         } finally {
-            runCatching { inputFile.releaseBookmark() }
+            runCatching { uploadRequest.file.releaseBookmark() }
         }
     }
 
@@ -176,8 +174,6 @@ class UploadWorker(
     }
 
     companion object {
-        const val KEY_FILE_PATH = "file_path"
-        const val KEY_HOST_PROVIDER = "host_provider"
         const val KEY_WORK_NAME = "upload_work_name"
         const val KEY_WORK_PROGRESS = "upload_work_progress"
     }

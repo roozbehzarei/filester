@@ -12,13 +12,13 @@ package com.roozbehzarei.filester.domain.model
 
 sealed interface UploadResult<out T> {
     /**
-     * @param expiresAt when the uploaded file is deleted by the host, as epoch milliseconds.
-     * Each host decides this per upload: a fixed retention for some, a function of file size for
-     * others.
+     * @param expiresAt when the uploaded file expires, as epoch milliseconds: derived from the
+     * server response when reported, falling back to the client-requested TTL when the host
+     * supports setting one, or `0L` otherwise.
      */
     data class Success<T>(
         val data: T,
-        val expiresAt: Long,
+        val expiresAt: Long = 0L,
     ) : UploadResult<T>
 
     data class Loading(

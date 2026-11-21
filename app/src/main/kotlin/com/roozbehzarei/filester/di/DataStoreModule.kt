@@ -15,8 +15,12 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import com.roozbehzarei.filester.data.repository.UserPreferencesRepositoryImpl
+import com.roozbehzarei.filester.domain.repository.UserPreferencesRepository
+import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.koin.plugin.module.dsl.create
+import org.koin.plugin.module.dsl.single
 
 private fun createDataStore(context: Context): DataStore<Preferences> =
     PreferenceDataStoreFactory.create(produceFile = { context.preferencesDataStoreFile("settings") })
@@ -24,4 +28,5 @@ private fun createDataStore(context: Context): DataStore<Preferences> =
 val dataStoreModule =
     module {
         single<DataStore<Preferences>> { create(::createDataStore) }
+        single<UserPreferencesRepositoryImpl>() bind UserPreferencesRepository::class
     }

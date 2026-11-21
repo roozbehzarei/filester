@@ -17,15 +17,16 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.text.format.Formatter
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.OptIn
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,6 +37,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DeleteForever
@@ -46,8 +49,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -82,32 +88,45 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
+import com.roozbehzarei.filester.BuildConfig
 import com.roozbehzarei.filester.R
 import com.roozbehzarei.filester.domain.model.File
 import com.roozbehzarei.filester.presentation.LocalSnackbarHostState
+import com.roozbehzarei.filester.presentation.components.AppBar
+import com.roozbehzarei.filester.presentation.components.rememberCustomTabsIntent
 import com.roozbehzarei.filester.presentation.theme.FilesterAppTheme
 import com.roozbehzarei.filester.upload.UploadState
 import com.roozbehzarei.filester.upload.UploadStatus
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
+import io.github.vinceglb.filekit.name
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 
+private const val STATUS_URL = "https://filester.roozbehzarei.com/status"
+
 @Composable
 fun UploadsScreen(
+    onNavigateToSettings: () -> Unit,
+    onNavigateToAbout: () -> Unit,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = LocalSnackbarHostState.current,
     viewModel: UploadsViewModel = koinViewModel(),
 ) {
     val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val customTabsIntent = rememberCustomTabsIntent()
     val uiState by viewModel.uploadsUiState.collectAsStateWithLifecycle()
+    val appNotFoundErrorMessage = stringResource(R.string.toast_app_not_found)
+    val invalidMaxDownloadsErrorMessage = stringResource(R.string.upload_policy_max_downloads_error_invalid)
     var showUploadFailDialog by rememberSaveable { mutableStateOf(false) }
 
     uiState.message?.let { uiText ->
@@ -139,10 +158,37 @@ fun UploadsScreen(
         RequestNotificationPermission()
     }
 
+    if (BuildConfig.DEBUG && Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
+        RequestAccessLocalNetworkPermission()
+    }
+
     if (showUploadFailDialog) {
         UploadFailDialog(onDismissRequest = {
             viewModel.resetUploadStatus()
         })
+    }
+
+    uiState.pendingUpload?.let { pendingUpload ->
+        val maxDownloadsError =
+            if (!pendingUpload.policy.oneShot && pendingUpload.policy.maxDownloads < 0) {
+                invalidMaxDownloadsErrorMessage
+            } else {
+                null
+            }
+        UploadPolicyBottomSheet(
+            fileName = pendingUpload.file.name,
+            hostLabel = pendingUpload.host.label,
+            supportedPolicies = pendingUpload.host.server.supportedPolicies,
+            ttlOptions = pendingUpload.host.server.ttlOptions,
+            policy = pendingUpload.policy,
+            isUploadEnabled = uiState.isPendingUploadPolicyValid,
+            maxDownloadsError = maxDownloadsError,
+            onTtlChange = viewModel::changePendingUploadTtl,
+            onOneShotChange = viewModel::changePendingUploadOneShot,
+            onMaxDownloadsChange = viewModel::changePendingUploadMaxDownloads,
+            onDismissRequest = viewModel::dismissPendingUpload,
+            onConfirmUpload = viewModel::confirmPendingUpload,
+        )
     }
 
     UploadsContent(
@@ -151,7 +197,28 @@ fun UploadsScreen(
         onShowSnackbar = { message -> coroutineScope.launch { snackbarHostState.showSnackbar(message) } },
         onUploadCancel = viewModel::cancelUpload,
         onFileRemove = { viewModel.deleteFile(it) },
-        onInitializeUpload = viewModel::initializeUpload,
+        onInitializeUpload = viewModel::queueUpload,
+        onNavigateToNetworkStatus = {
+            try {
+                customTabsIntent.launchUrl(
+                    context,
+                    STATUS_URL
+                        .toUri()
+                        .buildUpon()
+                        .appendQueryParameter("app", "true")
+                        .build(),
+                )
+            } catch (_: Exception) {
+                Toast
+                    .makeText(
+                        context,
+                        appNotFoundErrorMessage,
+                        Toast.LENGTH_SHORT,
+                    ).show()
+            }
+        },
+        onNavigateToSettings = onNavigateToSettings,
+        onNavigateToAbout = onNavigateToAbout,
     )
 }
 
@@ -162,17 +229,51 @@ private fun UploadsContent(
     onUploadCancel: () -> Unit,
     onFileRemove: (File) -> Unit,
     onInitializeUpload: (PlatformFile) -> Unit,
+    onNavigateToNetworkStatus: () -> Unit,
+    onNavigateToSettings: () -> Unit,
+    onNavigateToAbout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Scaffold(modifier = modifier, floatingActionButton = {
-        if (uiState.uploadStatus.state != UploadState.RUNNING) {
-            UploadFab(onInitializeUpload)
-        }
-    }) { innerPadding ->
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            AppBar(
+                title = stringResource(R.string.app_name),
+                actions = {
+                    if (uiState.isNetworkStatusVisible) {
+                        IconButton(onClick = onNavigateToNetworkStatus) {
+                            Icon(Icons.Filled.NetworkCheck, null)
+                        }
+                    }
+                    OverflowMenu { dismissMenu ->
+                        DropdownMenuItem(
+                            onClick = {
+                                dismissMenu()
+                                onNavigateToSettings()
+                            },
+                            text = { Text(stringResource(R.string.settings)) },
+                        )
+                        DropdownMenuItem(
+                            onClick = {
+                                dismissMenu()
+                                onNavigateToAbout()
+                            },
+                            text = { Text(stringResource(R.string.main_menu_about)) },
+                        )
+                    }
+                },
+            )
+        },
+        floatingActionButton = {
+            if (uiState.uploadStatus.state != UploadState.RUNNING) {
+                UploadFab(onInitializeUpload)
+            }
+        },
+    ) { innerPadding ->
         Column(
             modifier =
                 Modifier
-                    .fillMaxSize()
+                    .consumeWindowInsets(innerPadding)
                     .padding(innerPadding),
         ) {
             if (uiState.files.isEmpty() && uiState.uploadStatus.state != UploadState.RUNNING) {
@@ -243,6 +344,27 @@ private fun RequestNotificationPermission() {
             ) != PackageManager.PERMISSION_GRANTED
         ) {
             permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.CINNAMON_BUN)
+@Composable
+private fun RequestAccessLocalNetworkPermission() {
+    val context = LocalContext.current
+    val permissionLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.RequestPermission(),
+            onResult = {},
+        )
+
+    LaunchedEffect(Unit) {
+        if (ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_LOCAL_NETWORK,
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            permissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
         }
     }
 }
@@ -599,6 +721,33 @@ private fun UploadFab(onUpload: (PlatformFile) -> Unit) {
     }
 }
 
+/**
+ * Custom overflow menu component with dropdown functionality.
+ *
+ * @param menuItems A composable function that defines the content of the dropdown menu.
+ *                  This lambda should contain the Composable elements (e.g., `DropdownMenuItem`)
+ *                  that will be displayed in the menu.
+ */
+@Composable
+private fun OverflowMenu(
+    modifier: Modifier = Modifier,
+    menuItems: @Composable (dismissMenu: () -> Unit) -> Unit,
+) {
+    var showMenu by remember { mutableStateOf(false) }
+
+    IconButton(onClick = {
+        showMenu = !showMenu
+    }) {
+        Icon(
+            imageVector = Icons.Filled.MoreVert,
+            contentDescription = null,
+        )
+    }
+    DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+        menuItems { showMenu = false }
+    }
+}
+
 @Preview
 @Composable
 private fun UploadsContentPreview() {
@@ -606,11 +755,14 @@ private fun UploadsContentPreview() {
         Surface {
             UploadsContent(
                 modifier = Modifier.fillMaxSize(),
-                uiState = UploadsUiState(),
+                uiState = UploadsUiState(isNetworkStatusVisible = true),
                 onShowSnackbar = {},
                 onUploadCancel = {},
                 onFileRemove = {},
                 onInitializeUpload = {},
+                onNavigateToNetworkStatus = {},
+                onNavigateToSettings = {},
+                onNavigateToAbout = {},
             )
         }
     }
@@ -651,6 +803,9 @@ private fun UploadsContentPreview2Preview() {
                 onUploadCancel = {},
                 onFileRemove = {},
                 onInitializeUpload = {},
+                onNavigateToNetworkStatus = {},
+                onNavigateToSettings = {},
+                onNavigateToAbout = {},
             )
         }
     }
@@ -725,7 +880,7 @@ private suspend fun copyFileLink(
     clipboard.setClipEntry(clipEntry)
 }
 
-@OptIn(UnstableApi::class)
+@androidx.annotation.OptIn(UnstableApi::class)
 @Composable
 private fun fileIconByMimeType(mimeType: String?): Painter =
     when {

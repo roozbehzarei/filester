@@ -10,13 +10,13 @@
 
 package com.roozbehzarei.filester.upload
 
-import io.github.vinceglb.filekit.PlatformFile
+import com.roozbehzarei.filester.domain.model.UploadRequest
 import kotlinx.coroutines.flow.Flow
 
 interface UploadManager {
     val status: Flow<UploadStatus>
 
-    suspend fun start(file: PlatformFile)
+    suspend fun start(req: UploadRequest)
 
     fun cancel()
 

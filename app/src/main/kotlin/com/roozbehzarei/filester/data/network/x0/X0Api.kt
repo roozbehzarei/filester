@@ -33,36 +33,20 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.io.buffered
-import kotlin.time.Duration.Companion.days
-
-private const val X0_URL = "https://x0.at/"
-private const val MIN_AGE_DAYS = 3.0
-private const val MAX_AGE_DAYS = 100.0
-private const val MAX_SIZE_BYTES = 1024L * 1024 * 1024
-
-/**
- * Retention scales with file size: the smaller the upload, the longer x0.at keeps it. Published
- * formula is `MIN_AGE + (MAX_AGE - MIN_AGE) * (1 - size / MAX_SIZE)^2`, so a tiny file lasts
- * [MAX_AGE_DAYS] and one at the size cap lasts [MIN_AGE_DAYS].
- *
- * The coercion matters for a file over the cap: squaring a negative would otherwise report a
- * *longer* retention than the formula allows.
- */
-private fun retentionMillis(fileSize: Long): Long {
-    val headroom = (1 - fileSize.toDouble() / MAX_SIZE_BYTES).coerceIn(0.0, 1.0)
-    return (MIN_AGE_DAYS + (MAX_AGE_DAYS - MIN_AGE_DAYS) * headroom * headroom).days.inWholeMilliseconds
-}
 
 class X0Api(
     private val client: HttpClient,
 ) {
-    fun uploadFile(file: PlatformFile): Flow<UploadResult<String>> =
+    fun uploadFile(
+        file: PlatformFile,
+        baseUrl: String,
+    ): Flow<UploadResult<String>> =
         channelFlow {
             val mimeType = file.mimeType()?.toString() ?: "application/octet-stream"
             val fileSize = file.size()
             try {
                 val response: HttpResponse =
-                    client.post(X0_URL) {
+                    client.post(baseUrl) {
                         setBody(
                             MultiPartFormDataContent(
                                 formData {
@@ -91,12 +75,7 @@ class X0Api(
                     }
                 val body = response.bodyAsText().trim()
                 if (response.status.isSuccess() && body.startsWith("https://")) {
-                    send(
-                        UploadResult.Success(
-                            body,
-                            System.currentTimeMillis() + retentionMillis(fileSize),
-                        ),
-                    )
+                    send(UploadResult.Success(body))
                 } else {
                     send(UploadResult.Error())
                 }
