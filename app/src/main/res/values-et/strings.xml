@@ -7,9 +7,7 @@ you may not use this file except in compliance with the License.
 You may obtain a copy of the License at
 
     https://www.gnu.org/licenses/gpl-3.0.en.html
--->
-
-<resources>
+--><resources>
     <string name="app_name">Filester</string>
     <string name="settings">Seadistused</string>
     <string name="cancel">Katkesta</string>
@@ -43,7 +41,7 @@ You may obtain a copy of the License at
     <string name="about_button_privacy_policy">Andmekaitsepõhimõtted</string>
     <string name="settings_label_hosting_service">Teenus, kus failid on hostitud</string>
     <string name="settings_action_open_website">Ava veebisait: %1$s</string>
-    <string name="settings_hosting_service_litterbox_description">• Failisuuruse ülempiir on 1 GB\n• Failid aeguvad 72 tunni möödumisel\n✗ exe, scr, cpl, doc* ja jar faililaiendid pole lubatud</string>
+    <string name="settings_hosting_service_litterbox_description">• Failisuuruse ülempiir on 1 GB\n• Failid aeguvad kuni 72 tunni möödumisel\n✗ exe, scr, cpl, doc* ja jar faililaiendid pole lubatud</string>
     <string name="settings_hosting_service_uguu_description">• Failisuuruse ülempiir on 128 MiB\n• Failid aeguvad 3 tunni möödumisel\n✗ zip, 7z, rar, pdf, exe, msi, html, svg ja jar faililaiendid pole lubatud</string>
     <string name="settings_hosting_service_x0_description">• Failisuuruse ülempiir on 1024 MiB\n• Failid aeguvad 3 kuni 100 päeva möödumisel (väiksemad failid on saadaval kauem)</string>
     <string name="settings_label_language">Keel</string>
@@ -64,4 +62,46 @@ You may obtain a copy of the License at
     <string name="notif_title_upload_success">Üleslaadimine õnnestus</string>
     <string name="notif_title_upload_cancelled">Üleslaadimine on katkestatud</string>
     <string name="notif_title_upload_failed">Üleslaadimine ei õnnestunud</string>
+    <string name="next">Järgmine</string>
+    <string name="save">Salvesta</string>
+    <string name="upload">Laadi üles</string>
+    <string name="upload_policy_title">Üleslaadimise valikud</string>
+    <string name="upload_policy_ttl_label">Aegumine</string>
+    <plurals name="upload_policy_ttl_minutes">
+        <item quantity="one">%1$d minut</item>
+        <item quantity="other">%1$d minutit</item>
+    </plurals>
+    <plurals name="upload_policy_ttl_hours">
+        <item quantity="one">%1$d tund</item>
+        <item quantity="other">%1$d tundi</item>
+    </plurals>
+    <plurals name="upload_policy_ttl_days">
+        <item quantity="one">%1$d päev</item>
+        <item quantity="other">%1$d päeva</item>
+    </plurals>
+    <string name="upload_policy_oneshot_label">Allalaadimine üks kord</string>
+    <string name="upload_policy_oneshot_description">Kustuta fail peale ühte allalaadimist</string>
+    <string name="upload_policy_max_downloads_label">Maksimaalne allalaadimiste arv</string>
+    <string name="upload_policy_max_downloads_supporting">0 märgib allalaadimiste piirangu puudumist</string>
+    <string name="upload_policy_max_downloads_disabled_oneshot">Kui vaid üks kord allalaadimine on lubatud, siis see võimalus pole kasutusel</string>
+    <string name="upload_policy_max_downloads_error_invalid">Sisesta 0 või positiivne täisarv</string>
+    <string name="upload_policy_clear_max_downloads">Lähtesta piiramatuks</string>
+    <string name="host_config_section_authentication">Autentimine</string>
+    <string name="host_config_label_api_key">API võti</string>
+    <string name="host_config_label_username">Kasutajanimi</string>
+    <string name="host_config_label_password">Salasõna</string>
+    <string name="host_config_error_url_required">Alusaadress on vajalik</string>
+    <string name="host_config_error_url_invalid">Sisesta korrektse http:// või https:// protokolliga võrguaadress</string>
+    <string name="host_config_title">Seadista hosti</string>
+    <string name="host_config_section_requirements">Nõuded</string>
+    <string name="host_config_requirement_version">Ühilduvus versiooniga %1$s</string>
+    <string name="host_config_requirement_version_range">Ühilduvus versioonidega %1$s kuni %2$s</string>
+    <string name="host_config_label_base_url">Alusaadress</string>
+    <string name="host_config_supporting_base_url">Sisesta hosti aadress ilma üleslaadimise kaustata</string>
+    <string name="settings_host_category_hosted">Välises hostingus</string>
+    <string name="settings_host_category_self_hosted">Oma hostingus</string>
+    <string name="settings_host_hosted_label">Välises hostingus %1$s</string>
+    <string name="settings_host_self_hosted_label">Oma hostingus %1$s</string>
+    <string name="host_config_title_with_name">Seadista %1$s hosti</string>
+    <string name="settings_host_self_hosted_description">Ühenda oma teenusega: %1$s</string>
 </resources>
