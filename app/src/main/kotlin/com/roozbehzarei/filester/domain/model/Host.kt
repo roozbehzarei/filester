@@ -22,14 +22,12 @@ sealed interface Host {
     @Serializable
     enum class Hosted(
         override val id: String,
-        override val label: String,
         override val server: HostServer,
         override val configuration: HostConfiguration,
         val websiteUrl: String,
     ) : Host {
         LITTERBOX(
             id = "litterbox",
-            label = "Litterbox",
             server = HostServer.LITTERBOX,
             configuration =
                 HostConfiguration(
@@ -40,7 +38,6 @@ sealed interface Host {
         ),
         UGUU(
             id = "uguu",
-            label = "Uguu",
             server = HostServer.UGUU,
             configuration =
                 HostConfiguration(
@@ -51,7 +48,6 @@ sealed interface Host {
         ),
         X0(
             id = "x0",
-            label = "0x",
             server = HostServer.X0,
             configuration =
                 HostConfiguration(
@@ -60,6 +56,10 @@ sealed interface Host {
                 ),
             websiteUrl = "https://x0.at",
         ),
+        ;
+
+        override val label: String
+            get() = server.label
     }
 
     @Serializable

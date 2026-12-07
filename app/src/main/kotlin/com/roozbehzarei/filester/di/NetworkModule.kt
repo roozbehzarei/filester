@@ -13,6 +13,7 @@ package com.roozbehzarei.filester.di
 import android.annotation.SuppressLint
 import com.roozbehzarei.filester.BuildConfig
 import com.roozbehzarei.filester.data.network.litterbox.LitterboxApi
+import com.roozbehzarei.filester.data.network.transfersh.TransferShApi
 import com.roozbehzarei.filester.data.network.uguu.UguuApi
 import com.roozbehzarei.filester.data.network.x0.X0Api
 import io.ktor.client.HttpClient
@@ -83,4 +84,5 @@ val networkModule =
         single<LitterboxApi>()
         single<UguuApi>()
         single<X0Api>()
+        single<TransferShApi>()
     }

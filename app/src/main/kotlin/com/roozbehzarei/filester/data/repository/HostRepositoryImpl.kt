@@ -78,14 +78,9 @@ class HostRepositoryImpl(
                             baseUrl = "",
                             authentication = setOf(HostAuthentication.None),
                         )
-                    val label =
-                        Host.Hosted.entries
-                            .firstOrNull { it.server == server }
-                            ?.label ?: server.name
-
                     Host.SelfHosted(
                         id = selfHostedIdKey(server),
-                        label = label,
+                        label = server.label,
                         server = server,
                         configuration = configuration,
                     )

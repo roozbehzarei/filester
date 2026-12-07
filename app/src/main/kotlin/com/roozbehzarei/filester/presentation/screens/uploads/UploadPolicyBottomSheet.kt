@@ -80,8 +80,10 @@ import kotlin.time.Duration.Companion.hours
  * @param ttlOptions Preset expiration durations supported by the host.
  * @param policy Current draft upload policy being configured.
  * @param isUploadEnabled Whether all required upload policies are valid and upload can start.
+ * @param ttlError Optional validation error message for the custom TTL days field.
  * @param maxDownloadsError Optional validation error message for the download limit field.
  * @param onTtlChange Invoked when the user picks a TTL preset.
+ * @param onCustomTtlChange Invoked when the user edits the custom TTL days field.
  * @param onOneShotChange Invoked when the user toggles one-time download.
  * @param onMaxDownloadsChange Invoked when the user edits the download limit field.
  * @param onDismissRequest Invoked when the sheet is dismissed or Cancel is pressed.
@@ -97,8 +99,10 @@ fun UploadPolicyBottomSheet(
     ttlOptions: List<Duration>,
     policy: UploadPolicy,
     isUploadEnabled: Boolean,
+    ttlError: String?,
     maxDownloadsError: String?,
     onTtlChange: (Duration) -> Unit,
+    onCustomTtlChange: (String) -> Unit,
     onOneShotChange: (Boolean) -> Unit,
     onMaxDownloadsChange: (String) -> Unit,
     onDismissRequest: () -> Unit,
@@ -128,6 +132,15 @@ fun UploadPolicyBottomSheet(
         sheetState = sheetState,
         modifier = modifier,
     ) {
+        var customTtlText by rememberSaveable(fileName, hostLabel) {
+            mutableStateOf(
+                when {
+                    policy.ttl == null -> "0"
+                    policy.ttl.isPositive() -> policy.ttl.inWholeDays.toString()
+                    else -> ""
+                },
+            )
+        }
         var maxDownloadsText by rememberSaveable(fileName, hostLabel) {
             mutableStateOf(
                 if (policy.maxDownloads >= 0) policy.maxDownloads.toString() else "",
@@ -167,65 +180,87 @@ fun UploadPolicyBottomSheet(
                         .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                if (HostCapability.TTL in supportedPolicies && ttlOptions.isNotEmpty()) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.upload_policy_ttl_label),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-
-                        FlowRow(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .selectableGroup(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                if (HostCapability.TTL in supportedPolicies) {
+                    if (ttlOptions.isNotEmpty()) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            ttlOptions.forEach { option ->
-                                val isSelected = policy.ttl == option
-                                val totalHours = option.inWholeHours
-                                val optionLabel =
-                                    when {
-                                        totalHours > 72L && totalHours % 24L == 0L -> {
-                                            val days = (totalHours / 24L).toInt()
-                                            pluralStringResource(R.plurals.upload_policy_ttl_days, days, days)
-                                        }
+                            Text(
+                                text = stringResource(R.string.upload_policy_ttl_label),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
 
-                                        totalHours >= 1L -> {
-                                            val hours = totalHours.toInt()
-                                            pluralStringResource(R.plurals.upload_policy_ttl_hours, hours, hours)
-                                        }
-
-                                        else -> {
-                                            val minutes = option.inWholeMinutes.coerceAtLeast(1L).toInt()
-                                            pluralStringResource(R.plurals.upload_policy_ttl_minutes, minutes, minutes)
-                                        }
-                                    }
-
-                                FilterChip(
-                                    selected = isSelected,
-                                    onClick = { onTtlChange(option) },
-                                    label = { Text(text = optionLabel) },
-                                    leadingIcon =
-                                        if (isSelected) {
-                                            {
-                                                Icon(
-                                                    imageVector = Icons.Outlined.Check,
-                                                    contentDescription = null,
-                                                    modifier = Modifier.size(FilterChipDefaults.IconSize),
-                                                )
+                            FlowRow(
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .selectableGroup(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                ttlOptions.forEach { option ->
+                                    val isSelected = policy.ttl == option
+                                    val totalHours = option.inWholeHours
+                                    val optionLabel =
+                                        when {
+                                            totalHours > 72L && totalHours % 24L == 0L -> {
+                                                val days = (totalHours / 24L).toInt()
+                                                pluralStringResource(R.plurals.upload_policy_ttl_days, days, days)
                                             }
-                                        } else {
-                                            null
-                                        },
-                                )
+
+                                            totalHours >= 1L -> {
+                                                val hours = totalHours.toInt()
+                                                pluralStringResource(R.plurals.upload_policy_ttl_hours, hours, hours)
+                                            }
+
+                                            else -> {
+                                                val minutes = option.inWholeMinutes.coerceAtLeast(1L).toInt()
+                                                pluralStringResource(R.plurals.upload_policy_ttl_minutes, minutes, minutes)
+                                            }
+                                        }
+
+                                    FilterChip(
+                                        selected = isSelected,
+                                        onClick = { onTtlChange(option) },
+                                        label = { Text(text = optionLabel) },
+                                        leadingIcon =
+                                            if (isSelected) {
+                                                {
+                                                    Icon(
+                                                        imageVector = Icons.Outlined.Check,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(FilterChipDefaults.IconSize),
+                                                    )
+                                                }
+                                            } else {
+                                                null
+                                            },
+                                    )
+                                }
                             }
                         }
+                    } else {
+                        PolicyNumberField(
+                            value = customTtlText,
+                            onValueChange = { normalized ->
+                                customTtlText = normalized
+                                onCustomTtlChange(normalized)
+                            },
+                            label = stringResource(R.string.upload_policy_ttl_days_label),
+                            placeholder = stringResource(R.string.upload_policy_ttl_days_placeholder),
+                            supportingText = stringResource(R.string.upload_policy_ttl_days_supporting),
+                            clearContentDescription = stringResource(R.string.upload_policy_clear_ttl),
+                            imeAction =
+                                if (HostCapability.MAX_DOWNLOADS in supportedPolicies) {
+                                    ImeAction.Next
+                                } else {
+                                    ImeAction.Done
+                                },
+                            modifier = Modifier.fillMaxWidth(),
+                            errorText = ttlError,
+                        )
                     }
                 }
 
@@ -272,66 +307,25 @@ fun UploadPolicyBottomSheet(
                 }
 
                 if (HostCapability.MAX_DOWNLOADS in supportedPolicies) {
-                    OutlinedTextField(
+                    PolicyNumberField(
                         value = maxDownloadsText,
-                        onValueChange = { newValue ->
-                            val digitsOnly = newValue.filter { it.isDigit() }
-                            val normalized =
-                                if (digitsOnly.length > 1) {
-                                    digitsOnly.trimStart('0').ifEmpty { "0" }
-                                } else {
-                                    digitsOnly
-                                }
+                        onValueChange = { normalized ->
                             maxDownloadsText = normalized
                             onMaxDownloadsChange(normalized)
                         },
+                        label = stringResource(R.string.upload_policy_max_downloads_label),
+                        placeholder = stringResource(R.string.upload_policy_max_downloads_placeholder),
+                        supportingText =
+                            if (policy.oneShot) {
+                                stringResource(R.string.upload_policy_max_downloads_disabled_oneshot)
+                            } else {
+                                stringResource(R.string.upload_policy_max_downloads_supporting)
+                            },
+                        clearContentDescription = stringResource(R.string.upload_policy_clear_max_downloads),
+                        imeAction = ImeAction.Done,
                         modifier = Modifier.fillMaxWidth(),
                         enabled = !policy.oneShot,
-                        label = { Text(text = stringResource(R.string.upload_policy_max_downloads_label)) },
-                        placeholder = { Text(text = stringResource(R.string.upload_policy_max_downloads_placeholder)) },
-                        trailingIcon =
-                            if (maxDownloadsText != "0" && !policy.oneShot) {
-                                {
-                                    IconButton(
-                                        onClick = {
-                                            maxDownloadsText = "0"
-                                            onMaxDownloadsChange("0")
-                                        },
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.Clear,
-                                            contentDescription = stringResource(R.string.upload_policy_clear_max_downloads),
-                                        )
-                                    }
-                                }
-                            } else {
-                                null
-                            },
-                        supportingText = {
-                            Text(
-                                text =
-                                    when {
-                                        policy.oneShot -> {
-                                            stringResource(R.string.upload_policy_max_downloads_disabled_oneshot)
-                                        }
-
-                                        maxDownloadsError != null -> {
-                                            maxDownloadsError
-                                        }
-
-                                        else -> {
-                                            stringResource(R.string.upload_policy_max_downloads_supporting)
-                                        }
-                                    },
-                            )
-                        },
-                        isError = maxDownloadsError != null,
-                        singleLine = true,
-                        keyboardOptions =
-                            KeyboardOptions(
-                                keyboardType = KeyboardType.Number,
-                                imeAction = ImeAction.Done,
-                            ),
+                        errorText = if (policy.oneShot) null else maxDownloadsError,
                     )
                 }
             }
@@ -367,6 +361,63 @@ fun UploadPolicyBottomSheet(
     }
 }
 
+@Composable
+private fun PolicyNumberField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    placeholder: String,
+    supportingText: String,
+    clearContentDescription: String,
+    imeAction: ImeAction,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    errorText: String? = null,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = { newValue ->
+            onValueChange(normalizeNonNegativeDigits(newValue))
+        },
+        modifier = modifier,
+        enabled = enabled,
+        label = { Text(text = label) },
+        placeholder = { Text(text = placeholder) },
+        trailingIcon =
+            if (value != "0" && enabled) {
+                {
+                    IconButton(onClick = { onValueChange("0") }) {
+                        Icon(
+                            imageVector = Icons.Outlined.Clear,
+                            contentDescription = clearContentDescription,
+                        )
+                    }
+                }
+            } else {
+                null
+            },
+        supportingText = {
+            Text(text = errorText ?: supportingText)
+        },
+        isError = errorText != null,
+        singleLine = true,
+        keyboardOptions =
+            KeyboardOptions(
+                keyboardType = KeyboardType.Number,
+                imeAction = imeAction,
+            ),
+    )
+}
+
+private fun normalizeNonNegativeDigits(input: String): String {
+    val digitsOnly = input.filter { it.isDigit() }
+    return if (digitsOnly.length > 1) {
+        digitsOnly.trimStart('0').ifEmpty { "0" }
+    } else {
+        digitsOnly
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun UploadPolicyBottomSheetTtlPreview() {
@@ -379,8 +430,35 @@ private fun UploadPolicyBottomSheetTtlPreview() {
                 ttlOptions = listOf(1.hours, 12.hours, 24.hours, 72.hours),
                 policy = UploadPolicy(),
                 isUploadEnabled = false,
+                ttlError = null,
                 maxDownloadsError = null,
                 onTtlChange = {},
+                onCustomTtlChange = {},
+                onOneShotChange = {},
+                onMaxDownloadsChange = {},
+                onDismissRequest = {},
+                onConfirmUpload = {},
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun UploadPolicyBottomSheetCustomTtlAndDownloadsPreview() {
+    FilesterAppTheme {
+        Surface {
+            UploadPolicyBottomSheet(
+                fileName = "backup.zip",
+                hostLabel = "transfer.sh",
+                supportedPolicies = setOf(HostCapability.TTL, HostCapability.MAX_DOWNLOADS),
+                ttlOptions = emptyList(),
+                policy = UploadPolicy(),
+                isUploadEnabled = true,
+                ttlError = null,
+                maxDownloadsError = null,
+                onTtlChange = {},
+                onCustomTtlChange = {},
                 onOneShotChange = {},
                 onMaxDownloadsChange = {},
                 onDismissRequest = {},

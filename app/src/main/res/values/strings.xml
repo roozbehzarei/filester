@@ -52,6 +52,12 @@ You may obtain a copy of the License at
     <string name="upload_policy_title">Upload options</string>
     <string name="upload_policy_subtitle" translatable="false">%1$s • %2$s</string>
     <string name="upload_policy_ttl_label">Expires after</string>
+    <string name="upload_policy_ttl_days_label">Expires after (days)</string>
+    <string name="upload_policy_ttl_days_placeholder" translatable="false">0</string>
+    <string name="upload_policy_ttl_days_supporting">Set to 0 for server default</string>
+    <string name="upload_policy_ttl_days_error_invalid">Enter 0 or a positive number</string>
+    <string name="upload_policy_ttl_days_error_too_large">Enter at most %1$d days</string>
+    <string name="upload_policy_clear_ttl">Reset to server default</string>
     <plurals name="upload_policy_ttl_minutes">
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>
@@ -66,9 +72,9 @@ You may obtain a copy of the License at
     </plurals>
     <string name="upload_policy_oneshot_label">One-time download</string>
     <string name="upload_policy_oneshot_description">Delete the file after it is downloaded once</string>
-    <string name="upload_policy_max_downloads_label">Max downloads</string>
+    <string name="upload_policy_max_downloads_label">Maximum downloads</string>
     <string name="upload_policy_max_downloads_placeholder" translatable="false">0</string>
-    <string name="upload_policy_max_downloads_supporting">0 for unlimited downloads</string>
+    <string name="upload_policy_max_downloads_supporting">Set to 0 for unlimited downloads</string>
     <string name="upload_policy_max_downloads_disabled_oneshot">Disabled while one-time download is enabled</string>
     <string name="upload_policy_max_downloads_error_invalid">Enter 0 or a positive number</string>
     <string name="upload_policy_clear_max_downloads">Reset to unlimited</string>

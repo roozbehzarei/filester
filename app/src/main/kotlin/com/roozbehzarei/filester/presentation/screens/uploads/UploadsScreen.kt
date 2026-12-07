@@ -108,6 +108,7 @@ import io.github.vinceglb.filekit.name
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 
@@ -127,6 +128,9 @@ fun UploadsScreen(
     val uiState by viewModel.uploadsUiState.collectAsStateWithLifecycle()
     val appNotFoundErrorMessage = stringResource(R.string.toast_app_not_found)
     val invalidMaxDownloadsErrorMessage = stringResource(R.string.upload_policy_max_downloads_error_invalid)
+    val invalidTtlErrorMessage = stringResource(R.string.upload_policy_ttl_days_error_invalid)
+    val tooLargeTtlErrorMessage =
+        stringResource(R.string.upload_policy_ttl_days_error_too_large, UploadsViewModel.MAX_CUSTOM_TTL_DAYS)
     var showUploadFailDialog by rememberSaveable { mutableStateOf(false) }
 
     uiState.message?.let { uiText ->
@@ -169,21 +173,35 @@ fun UploadsScreen(
     }
 
     uiState.pendingUpload?.let { pendingUpload ->
+        val server = pendingUpload.host.server
+        val policy = pendingUpload.policy
         val maxDownloadsError =
-            if (!pendingUpload.policy.oneShot && pendingUpload.policy.maxDownloads < 0) {
+            if (!policy.oneShot && policy.maxDownloads < 0) {
                 invalidMaxDownloadsErrorMessage
+            } else {
+                null
+            }
+        val ttlError =
+            if (server.ttlOptions.isEmpty()) {
+                when {
+                    policy.ttl == (-2).days -> tooLargeTtlErrorMessage
+                    policy.ttl != null && !policy.ttl.isPositive() -> invalidTtlErrorMessage
+                    else -> null
+                }
             } else {
                 null
             }
         UploadPolicyBottomSheet(
             fileName = pendingUpload.file.name,
             hostLabel = pendingUpload.host.label,
-            supportedPolicies = pendingUpload.host.server.supportedPolicies,
-            ttlOptions = pendingUpload.host.server.ttlOptions,
-            policy = pendingUpload.policy,
+            supportedPolicies = server.supportedPolicies,
+            ttlOptions = server.ttlOptions,
+            policy = policy,
             isUploadEnabled = uiState.isPendingUploadPolicyValid,
+            ttlError = ttlError,
             maxDownloadsError = maxDownloadsError,
             onTtlChange = viewModel::changePendingUploadTtl,
+            onCustomTtlChange = viewModel::changePendingUploadCustomTtl,
             onOneShotChange = viewModel::changePendingUploadOneShot,
             onMaxDownloadsChange = viewModel::changePendingUploadMaxDownloads,
             onDismissRequest = viewModel::dismissPendingUpload,

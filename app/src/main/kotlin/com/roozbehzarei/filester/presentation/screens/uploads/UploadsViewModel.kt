@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
 
 class UploadsViewModel(
     private val fileRepository: FileRepository,
@@ -154,6 +155,20 @@ class UploadsViewModel(
         updatePendingPolicy { it.copy(ttl = ttl) }
     }
 
+    fun changePendingUploadCustomTtl(input: String) {
+        val trimmed = input.trim()
+        val parsed = trimmed.toIntOrNull()
+        val ttl =
+            when {
+                parsed == 0 -> null
+                parsed != null && parsed in 1..MAX_CUSTOM_TTL_DAYS -> parsed.days
+                parsed != null && parsed > MAX_CUSTOM_TTL_DAYS -> (-2).days
+                trimmed.isNotEmpty() && trimmed.all { it.isDigit() } -> (-2).days
+                else -> (-1).days
+            }
+        updatePendingPolicy { it.copy(ttl = ttl) }
+    }
+
     fun changePendingUploadOneShot(enabled: Boolean) {
         updatePendingPolicy { it.copy(oneShot = enabled) }
     }
@@ -210,7 +225,11 @@ class UploadsViewModel(
         host.server.supportedPolicies.all { capability ->
             when (capability) {
                 HostCapability.TTL -> {
-                    host.server.ttlOptions.isEmpty() || policy.ttl in host.server.ttlOptions
+                    if (host.server.ttlOptions.isEmpty()) {
+                        policy.ttl == null || policy.ttl.isPositive()
+                    } else {
+                        policy.ttl in host.server.ttlOptions
+                    }
                 }
 
                 HostCapability.ONESHOT -> {
@@ -229,5 +248,9 @@ class UploadsViewModel(
 
     fun cancelUpload() {
         uploadManager.cancel()
+    }
+
+    companion object {
+        const val MAX_CUSTOM_TTL_DAYS = 100_000
     }
 }
