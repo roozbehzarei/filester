@@ -24,5 +24,15 @@ interface FileRepository {
 
     suspend fun saveFile(file: File)
 
+    /**
+     * Deletes [file] from the remote host when supported, then removes it from local history.
+     *
+     * Any remote deletion error aborts before removing the local record.
+     */
     suspend fun deleteFile(file: File)
+
+    /**
+     * Removes [file] from local history without contacting the remote host.
+     */
+    suspend fun deleteLocalFile(file: File)
 }

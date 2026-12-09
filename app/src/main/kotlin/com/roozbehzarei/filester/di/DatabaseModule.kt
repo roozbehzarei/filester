@@ -22,6 +22,7 @@ private fun createFileDatabase(context: Context) =
         .addMigrations(
             FileDatabase.MIGRATION_1_2,
             FileDatabase.MIGRATION_2_3,
+            FileDatabase.MIGRATION_3_4,
         ).build()
 
 private fun createFileDao(database: FileDatabase) = database.fileDao()

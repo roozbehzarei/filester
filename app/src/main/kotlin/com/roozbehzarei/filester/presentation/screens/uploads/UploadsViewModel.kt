@@ -27,6 +27,7 @@ import com.roozbehzarei.filester.upload.UploadState
 import com.roozbehzarei.filester.upload.UploadStatus
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.name
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -92,14 +93,64 @@ class UploadsViewModel(
     }
 
     fun deleteFile(file: File) {
+        if (file.id in _uploadsUiState.value.deletingFileIds) return
         viewModelScope.launch {
+            _uploadsUiState.update { it.copy(deletingFileIds = it.deletingFileIds + file.id) }
             try {
                 fileRepository.deleteFile(file)
-                _uploadsUiState.update { it.copy(message = UiText.StringResource(R.string.main_snackbar_delete_successful)) }
+                _uploadsUiState.update {
+                    it.copy(message = UiText.StringResource(R.string.main_snackbar_delete_successful))
+                }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 if (BuildConfig.DEBUG) e.printStackTrace()
-                // TODO: Show deletion failure message
+                _uploadsUiState.update { state ->
+                    val updatedPending =
+                        if (state.pendingLocalDeleteFiles.any { it.id == file.id }) {
+                            state.pendingLocalDeleteFiles
+                        } else {
+                            state.pendingLocalDeleteFiles + file
+                        }
+                    state.copy(pendingLocalDeleteFiles = updatedPending)
+                }
+            } finally {
+                _uploadsUiState.update { it.copy(deletingFileIds = it.deletingFileIds - file.id) }
             }
+        }
+    }
+
+    fun confirmLocalOnlyDelete() {
+        val file = _uploadsUiState.value.pendingLocalDeleteFiles.firstOrNull() ?: return
+        if (file.id in _uploadsUiState.value.deletingFileIds) return
+        viewModelScope.launch {
+            _uploadsUiState.update { state ->
+                state.copy(
+                    pendingLocalDeleteFiles = state.pendingLocalDeleteFiles.filterNot { it.id == file.id },
+                    deletingFileIds = state.deletingFileIds + file.id,
+                )
+            }
+            try {
+                fileRepository.deleteLocalFile(file)
+                _uploadsUiState.update {
+                    it.copy(message = UiText.StringResource(R.string.main_snackbar_delete_successful))
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (BuildConfig.DEBUG) e.printStackTrace()
+                _uploadsUiState.update {
+                    it.copy(message = UiText.StringResource(R.string.main_snackbar_delete_failed))
+                }
+            } finally {
+                _uploadsUiState.update { it.copy(deletingFileIds = it.deletingFileIds - file.id) }
+            }
+        }
+    }
+
+    fun dismissLocalOnlyDelete() {
+        _uploadsUiState.update { state ->
+            state.copy(pendingLocalDeleteFiles = state.pendingLocalDeleteFiles.drop(1))
         }
     }
 

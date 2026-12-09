@@ -12,6 +12,7 @@ package com.roozbehzarei.filester.data.mapper
 
 import com.roozbehzarei.filester.data.local.FileEntity
 import com.roozbehzarei.filester.domain.model.File
+import com.roozbehzarei.filester.domain.model.HostServer
 
 fun FileEntity.toFile(): File =
     File(
@@ -22,6 +23,8 @@ fun FileEntity.toFile(): File =
         mimeType = mimeType,
         uploadedAt = uploadedAt,
         expiresAt = expiresAt,
+        deleteUrl = deleteUrl,
+        hostServer = HostServer.entries.find { it.name == hostServer },
     )
 
 fun File.toFileEntity(): FileEntity =
@@ -33,4 +36,6 @@ fun File.toFileEntity(): FileEntity =
         mimeType = mimeType,
         uploadedAt = uploadedAt,
         expiresAt = expiresAt,
+        deleteUrl = deleteUrl,
+        hostServer = hostServer?.name,
     )

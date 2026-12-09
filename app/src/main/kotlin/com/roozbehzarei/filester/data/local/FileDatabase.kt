@@ -15,7 +15,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [FileEntity::class], version = 3, exportSchema = true)
+@Database(entities = [FileEntity::class], version = 4, exportSchema = true)
 abstract class FileDatabase : RoomDatabase() {
     abstract fun fileDao(): FileDao
 
@@ -50,6 +50,14 @@ abstract class FileDatabase : RoomDatabase() {
                 override fun migrate(db: SupportSQLiteDatabase) {
                     db.execSQL("ALTER TABLE FileEntity ADD COLUMN uploadedAt INTEGER NOT NULL DEFAULT 0")
                     db.execSQL("ALTER TABLE FileEntity ADD COLUMN expiresAt INTEGER NOT NULL DEFAULT 0")
+                }
+            }
+
+        val MIGRATION_3_4 =
+            object : Migration(3, 4) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE FileEntity ADD COLUMN deleteUrl TEXT")
+                    db.execSQL("ALTER TABLE FileEntity ADD COLUMN hostServer TEXT")
                 }
             }
     }

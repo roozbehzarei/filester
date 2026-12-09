@@ -32,8 +32,12 @@ You may obtain a copy of the License at
     <string name="main_button_delete">Remove</string>
     <string name="main_text_shared_with_filester">Shared with Filester secure uploader.</string>
     <string name="main_dialog_title_delete">Remove this file?</string>
-    <string name="main_dialog_text_delete">\"%1$s\" will be removed from your upload history.</string>
-    <string name="main_snackbar_delete_successful">File removed from history.</string>
+    <string name="main_dialog_text_delete">\"%1$s\" will be removed.</string>
+    <string name="main_dialog_title_delete_server_failed">Couldn\'t delete from server</string>
+    <string name="main_dialog_text_delete_server_failed">\"%1$s\" couldn\'t be deleted from the server. Do you want to remove it from your local history only?</string>
+    <string name="main_button_delete_locally">Remove locally</string>
+    <string name="main_snackbar_delete_successful">File removed.</string>
+    <string name="main_snackbar_delete_failed">Couldn\'t remove file. Please try again.</string>
     <string name="main_button_copy">Copy Link</string>
     <string name="main_button_share">Share</string>
     <string name="main_button_close">Close</string>

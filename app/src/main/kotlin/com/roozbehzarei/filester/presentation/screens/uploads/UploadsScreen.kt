@@ -49,6 +49,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
@@ -170,6 +171,14 @@ fun UploadsScreen(
         UploadFailDialog(onDismissRequest = {
             viewModel.resetUploadStatus()
         })
+    }
+
+    uiState.pendingLocalDeleteFiles.firstOrNull()?.let { file ->
+        RemoteDeleteFailedDialog(
+            fileName = file.name,
+            onConfirmLocalDelete = viewModel::confirmLocalOnlyDelete,
+            onDismissRequest = viewModel::dismissLocalOnlyDelete,
+        )
     }
 
     uiState.pendingUpload?.let { pendingUpload ->
@@ -311,6 +320,7 @@ private fun UploadsContent(
             }
             FilesList(
                 files = uiState.files,
+                deletingFileIds = uiState.deletingFileIds,
                 isUploadingFile = uiState.uploadStatus.state == UploadState.RUNNING,
                 uploadingFileName = uiState.uploadingFileName,
                 uploadingFileProgress = uiState.uploadStatus.progress,
@@ -390,6 +400,7 @@ private fun RequestAccessLocalNetworkPermission() {
 @Composable
 private fun FilesList(
     files: List<File>,
+    deletingFileIds: Set<Int>,
     isUploadingFile: Boolean,
     uploadingFileName: String?,
     uploadingFileProgress: Int?,
@@ -456,6 +467,7 @@ private fun FilesList(
                 currentTime = currentTimeMillis,
                 icon = fileIconByMimeType(file.mimeType),
                 isExpanded = selectedFileId == file.id,
+                isDeleting = file.id in deletingFileIds,
                 onClick = {
                     selectedFileId = if (selectedFileId == file.id) -1 else file.id
                 },
@@ -498,6 +510,7 @@ private fun FileItem(
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
     currentTime: Long = System.currentTimeMillis(),
+    isDeleting: Boolean = false,
 ) {
     val context = LocalContext.current
     val formattedSize = remember(size) { Formatter.formatFileSize(context, size) }
@@ -609,6 +622,8 @@ private fun FileItem(
                         onClick = onRemove,
                         icon = Icons.Outlined.Delete,
                         label = stringResource(R.string.main_button_delete),
+                        enabled = !isDeleting,
+                        isLoading = isDeleting,
                     )
                 }
             }
@@ -622,17 +637,28 @@ private fun FileItemAction(
     icon: ImageVector,
     label: String,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    isLoading: Boolean = false,
 ) {
     Button(
+        modifier = modifier,
         onClick = onClick,
+        enabled = enabled,
         colors = ButtonDefaults.filledTonalButtonColors().copy(containerColor = Color.Transparent),
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(24.dp),
+                    strokeWidth = 2.dp,
+                )
+            } else {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Spacer(Modifier.height(4.dp))
             Text(
                 label,
@@ -718,6 +744,36 @@ private fun FileRemoverDialog(
             Text(stringResource(R.string.main_button_close))
         }
     })
+}
+
+@Composable
+private fun RemoteDeleteFailedDialog(
+    fileName: String,
+    onConfirmLocalDelete: () -> Unit,
+    onDismissRequest: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        icon = {
+            Icon(Icons.Outlined.ErrorOutline, null)
+        },
+        title = {
+            Text(stringResource(R.string.main_dialog_title_delete_server_failed))
+        },
+        text = {
+            Text(stringResource(R.string.main_dialog_text_delete_server_failed, fileName))
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirmLocalDelete) {
+                Text(stringResource(R.string.main_button_delete_locally))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismissRequest) {
+                Text(stringResource(R.string.cancel))
+            }
+        },
+    )
 }
 
 /**

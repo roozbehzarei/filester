@@ -19,6 +19,8 @@ import com.roozbehzarei.filester.upload.UploadStatus
 data class UploadsUiState(
     val message: UiText? = null,
     val files: List<File> = listOf(),
+    val deletingFileIds: Set<Int> = emptySet(),
+    val pendingLocalDeleteFiles: List<File> = emptyList(),
     val uploadStatus: UploadStatus = UploadStatus(UploadState.INACTIVE, 0),
     val uploadingFileName: String? = null,
     val pendingUpload: UploadRequest? = null,

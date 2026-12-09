@@ -100,6 +100,8 @@ class UploadWorker(
                             mimeType = fileType,
                             uploadedAt = System.currentTimeMillis(),
                             expiresAt = result.expiresAt,
+                            deleteUrl = result.deleteUrl,
+                            hostServer = uploadRequest.host.server,
                         )
                     fileRepository.saveFile(uploadedFile)
                     notificationFactory.createResultAndNotify(

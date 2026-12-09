@@ -18,4 +18,6 @@ data class File(
     val mimeType: String?,
     val uploadedAt: Long = 0L,
     val expiresAt: Long = 0L,
+    val deleteUrl: String? = null,
+    val hostServer: HostServer? = null,
 )

@@ -22,6 +22,8 @@ import com.roozbehzarei.filester.domain.model.HostServer
 import com.roozbehzarei.filester.domain.model.UploadRequest
 import com.roozbehzarei.filester.domain.model.UploadResult
 import com.roozbehzarei.filester.domain.repository.FileRepository
+import com.roozbehzarei.filester.domain.repository.HostRepository
+import io.ktor.http.parseUrl
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlin.time.Duration.Companion.hours
@@ -32,6 +34,7 @@ class FileRepositoryImpl(
     private val uguuApi: Lazy<UguuApi>,
     private val x0Api: Lazy<X0Api>,
     private val transferShApi: Lazy<TransferShApi>,
+    private val hostRepository: Lazy<HostRepository>,
 ) : FileRepository {
     override fun getFiles(): Flow<List<File>> = fileDao.getAll().map { entities -> entities.map { entity -> entity.toFile() } }
 
@@ -69,6 +72,36 @@ class FileRepositoryImpl(
     }
 
     override suspend fun deleteFile(file: File) {
+        if (file.hostServer == HostServer.TRANSFERSH && !file.deleteUrl.isNullOrBlank()) {
+            val auth =
+                hostRepository.value
+                    .getHosts()
+                    .find { it.server == HostServer.TRANSFERSH }
+                    ?.takeIf { hasSameOrigin(it.configuration.baseUrl, file.deleteUrl) }
+                    ?.configuration
+                    ?.authentication
+                    ?: emptySet()
+            transferShApi.value.deleteFile(
+                deleteUrl = file.deleteUrl,
+                authentication = auth,
+            )
+        }
         fileDao.delete(file.toFileEntity())
+    }
+
+    override suspend fun deleteLocalFile(file: File) {
+        fileDao.delete(file.toFileEntity())
+    }
+
+    private fun hasSameOrigin(
+        baseUrl: String,
+        targetUrl: String,
+    ): Boolean {
+        val base = parseUrl(baseUrl) ?: return false
+        val target = parseUrl(targetUrl) ?: return false
+        return base.host.isNotBlank() &&
+            base.protocolOrNull == target.protocolOrNull &&
+            base.host.equals(target.host, ignoreCase = true) &&
+            base.port == target.port
     }
 }

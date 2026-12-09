@@ -15,10 +15,13 @@ sealed interface UploadResult<out T> {
      * @param expiresAt when the uploaded file expires, as epoch milliseconds: derived from the
      * server response when reported, falling back to the client-requested TTL when the host
      * supports setting one, or `0L` otherwise.
+     * @param deleteUrl optional host-provided URL used to delete the uploaded file from the
+     * server, or `null` if the host does not support deletion or did not return one.
      */
     data class Success<T>(
         val data: T,
         val expiresAt: Long = 0L,
+        val deleteUrl: String? = null,
     ) : UploadResult<T>
 
     data class Loading(
