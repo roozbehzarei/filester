@@ -20,6 +20,8 @@ You may obtain a copy of the License at
     <string name="next">Next</string>
     <string name="save">Save</string>
     <string name="close">Close</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
     <string name="upload">Upload</string>
     <string name="toast_app_not_found">No app found to open link</string>
     <string name="title_upload_error">Upload failed</string>
@@ -34,8 +36,7 @@ You may obtain a copy of the License at
     <string name="main_dialog_title_delete">Remove this file?</string>
     <string name="main_dialog_text_delete">\"%1$s\" will be removed.</string>
     <string name="main_dialog_title_delete_server_failed">Couldn\'t delete from server</string>
-    <string name="main_dialog_text_delete_server_failed">\"%1$s\" couldn\'t be deleted from the server. Do you want to remove it from your local history only?</string>
-    <string name="main_button_delete_locally">Remove locally</string>
+    <string name="main_dialog_text_delete_server_failed">There was a problem deleting \"%1$s\" from the server. Do you want to remove it from your local history only?</string>
     <string name="main_snackbar_delete_successful">File removed.</string>
     <string name="main_snackbar_delete_failed">Couldn\'t remove file. Please try again.</string>
     <string name="main_button_copy">Copy Link</string>
@@ -120,15 +121,15 @@ You may obtain a copy of the License at
     <string name="host_config_section_requirements">Requirements</string>
     <string name="host_config_requirement_version">Compatible with version %1$s</string>
     <string name="host_config_requirement_version_range">Compatible with versions %1$s to %2$s</string>
-    <string name="host_config_label_base_url">Base URL</string>
+    <string name="host_config_label_instance_url">Instance URL</string>
     <string name="host_config_placeholder_base_url" translatable="false">https://files.example.com</string>
-    <string name="host_config_supporting_base_url">Enter the root URL without an upload path</string>
+    <string name="host_config_supporting_base_url">Enter the root URL of a self-hosted %1$s instance</string>
     <string name="host_config_section_authentication">Authentication</string>
     <string name="host_config_label_api_key">API key</string>
     <string name="host_config_label_username">Username</string>
     <string name="host_config_label_password">Password</string>
-    <string name="host_config_error_url_required">Base URL is required</string>
-    <string name="host_config_error_url_invalid">Enter a valid http:// or https:// URL</string>
+    <string name="host_config_error_url_required">Instance URL is required</string>
+    <string name="host_config_error_url_invalid">Enter a valid URL</string>
 
     <!-- Notifications -->
     <string name="notif_label_channel_name">Upload progress status</string>

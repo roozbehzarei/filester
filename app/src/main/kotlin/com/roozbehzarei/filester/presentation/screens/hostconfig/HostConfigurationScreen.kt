@@ -140,14 +140,14 @@ private fun HostConfigurationContent(
                 value = uiState.baseUrl,
                 onValueChange = onBaseUrlChange,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text(text = stringResource(R.string.host_config_label_base_url)) },
+                label = { Text(text = stringResource(R.string.host_config_label_instance_url)) },
                 placeholder = { Text(text = stringResource(R.string.host_config_placeholder_base_url)) },
                 leadingIcon = { Icon(imageVector = Icons.Outlined.Link, contentDescription = null) },
                 supportingText = {
                     Text(
                         text =
                             uiState.baseUrlError?.asString()
-                                ?: stringResource(R.string.host_config_supporting_base_url),
+                                ?: stringResource(R.string.host_config_supporting_base_url, uiState.hostLabel),
                     )
                 },
                 isError = uiState.baseUrlError != null,

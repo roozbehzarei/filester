@@ -38,6 +38,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
@@ -92,6 +93,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -798,7 +800,7 @@ private fun FileRemoverDialog(
             onConfirmation()
             onDismissRequest()
         }) {
-            Text(stringResource(R.string.main_button_delete))
+            Text(text = stringResource(R.string.main_button_delete), color = MaterialTheme.colorScheme.error)
         }
     }, dismissButton = {
         TextButton(onClick = {
@@ -821,19 +823,28 @@ private fun RemoteDeleteFailedDialog(
             Icon(Icons.Outlined.ErrorOutline, null)
         },
         title = {
-            Text(stringResource(R.string.main_dialog_title_delete_server_failed))
+            Text(
+                text = stringResource(R.string.main_dialog_title_delete_server_failed),
+                maxLines = 1,
+                autoSize =
+                    TextAutoSize.StepBased(
+                        minFontSize = 14.sp,
+                        maxFontSize = MaterialTheme.typography.headlineSmall.fontSize,
+                        stepSize = 1.sp,
+                    ),
+            )
         },
         text = {
             Text(stringResource(R.string.main_dialog_text_delete_server_failed, fileName))
         },
         confirmButton = {
             TextButton(onClick = onConfirmLocalDelete) {
-                Text(stringResource(R.string.main_button_delete_locally))
+                Text(text = stringResource(R.string.yes), color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismissRequest) {
-                Text(stringResource(R.string.cancel))
+                Text(stringResource(R.string.no))
             }
         },
     )
