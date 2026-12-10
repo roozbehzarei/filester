@@ -22,8 +22,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -35,6 +37,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
@@ -84,6 +87,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -96,6 +100,7 @@ import androidx.media3.common.util.UnstableApi
 import com.roozbehzarei.filester.BuildConfig
 import com.roozbehzarei.filester.R
 import com.roozbehzarei.filester.domain.model.File
+import com.roozbehzarei.filester.domain.model.HostServer
 import com.roozbehzarei.filester.presentation.LocalSnackbarHostState
 import com.roozbehzarei.filester.presentation.components.AppBar
 import com.roozbehzarei.filester.presentation.components.rememberCustomTabsIntent
@@ -464,6 +469,7 @@ private fun FilesList(
                 name = file.name,
                 size = file.size,
                 expiresAt = file.expiresAt,
+                hostServer = file.hostServer,
                 currentTime = currentTimeMillis,
                 icon = fileIconByMimeType(file.mimeType),
                 isExpanded = selectedFileId == file.id,
@@ -509,6 +515,7 @@ private fun FileItem(
     onCopy: () -> Unit,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
+    hostServer: HostServer? = null,
     currentTime: Long = System.currentTimeMillis(),
     isDeleting: Boolean = false,
 ) {
@@ -577,7 +584,10 @@ private fun FileItem(
                     contentDescription = null,
                 )
                 Column(
-                    modifier = Modifier.padding(horizontal = 8.dp),
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .padding(horizontal = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
@@ -592,12 +602,24 @@ private fun FileItem(
                         } else {
                             formattedSize
                         }
-                    Text(
-                        infoText,
-                        style = MaterialTheme.typography.labelMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            infoText,
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (hostServer != null) {
+                            HostTagCard(
+                                label = hostServer.label,
+                                isExpanded = isExpanded,
+                            )
+                        }
+                    }
                 }
             }
             AnimatedVisibility(isExpanded) {
@@ -628,6 +650,47 @@ private fun FileItem(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun HostTagCard(
+    label: String,
+    isExpanded: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val containerColor by animateColorAsState(
+        targetValue =
+            if (isExpanded) {
+                MaterialTheme.colorScheme.secondaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHighest
+            },
+        label = "hostTagContainerColor",
+    )
+    val contentColor by animateColorAsState(
+        targetValue =
+            if (isExpanded) {
+                MaterialTheme.colorScheme.onSecondaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+        label = "hostTagContentColor",
+    )
+
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(8.dp),
+        color = containerColor,
+        contentColor = contentColor,
+    ) {
+        Text(
+            text = label,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+        )
     }
 }
 
@@ -852,6 +915,7 @@ private fun UploadsContentPreview2Preview() {
             downloadUrl = "",
             size = 1020000000,
             mimeType = "video/mp4",
+            hostServer = HostServer.LITTERBOX,
         )
     val audioFile =
         File(
@@ -860,6 +924,7 @@ private fun UploadsContentPreview2Preview() {
             downloadUrl = "",
             size = 17400000,
             mimeType = "audio/flac",
+            hostServer = HostServer.UGUU,
         )
     val previewFiles = listOf(videoFile, audioFile)
 
@@ -903,6 +968,7 @@ private fun FileItemPreview() {
             expiresAt = 0L,
             icon = painterResource(R.drawable.ic_filled_file_video),
             isExpanded = true,
+            hostServer = HostServer.LITTERBOX,
             onClick = {},
             onShare = {},
             onCopy = {},
