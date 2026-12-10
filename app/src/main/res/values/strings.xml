@@ -130,6 +130,7 @@ You may obtain a copy of the License at
     <string name="host_config_label_password">Password</string>
     <string name="host_config_error_url_required">Instance URL is required</string>
     <string name="host_config_error_url_invalid">Enter a valid URL</string>
+    <string name="host_config_error_url_https_required">Unencrypted HTTP connections are not allowed. Use HTTPS instead.</string>
 
     <!-- Notifications -->
     <string name="notif_label_channel_name">Upload progress status</string>

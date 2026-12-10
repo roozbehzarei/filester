@@ -12,6 +12,7 @@ package com.roozbehzarei.filester.presentation.screens.hostconfig
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.roozbehzarei.filester.BuildConfig
 import com.roozbehzarei.filester.R
 import com.roozbehzarei.filester.domain.model.Host
 import com.roozbehzarei.filester.domain.model.HostAuthentication
@@ -92,12 +93,7 @@ class HostConfigurationViewModel(
         val state = _uiState.value
         val normalizedUrl = state.baseUrl.trim().trimEnd('/')
 
-        val urlError =
-            when {
-                normalizedUrl.isBlank() -> UiText.StringResource(R.string.host_config_error_url_required)
-                !isValidBaseUrl(normalizedUrl) -> UiText.StringResource(R.string.host_config_error_url_invalid)
-                else -> null
-            }
+        val urlError = validateBaseUrl(normalizedUrl)
 
         if (urlError != null) {
             _uiState.update { it.copy(baseUrlError = urlError) }
@@ -137,11 +133,33 @@ class HostConfigurationViewModel(
         }
     }
 
-    private fun isValidBaseUrl(url: String): Boolean {
-        val parsed = parseUrl(url) ?: return false
+    private fun validateBaseUrl(
+        url: String,
+        allowCleartextHttp: Boolean = BuildConfig.DEBUG,
+    ): UiText? {
+        if (url.isBlank()) {
+            return UiText.StringResource(R.string.host_config_error_url_required)
+        }
+        val parsed = parseUrl(url) ?: return UiText.StringResource(R.string.host_config_error_url_invalid)
+        if (parsed.host.isBlank()) {
+            return UiText.StringResource(R.string.host_config_error_url_invalid)
+        }
         return when (parsed.protocolOrNull) {
-            URLProtocol.HTTP, URLProtocol.HTTPS -> parsed.host.isNotBlank()
-            else -> false
+            URLProtocol.HTTPS -> {
+                null
+            }
+
+            URLProtocol.HTTP -> {
+                if (allowCleartextHttp) {
+                    null
+                } else {
+                    UiText.StringResource(R.string.host_config_error_url_https_required)
+                }
+            }
+
+            else -> {
+                UiText.StringResource(R.string.host_config_error_url_invalid)
+            }
         }
     }
 }
