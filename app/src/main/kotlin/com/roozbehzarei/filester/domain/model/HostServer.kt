@@ -43,7 +43,7 @@ enum class HostServer(
     ),
     TRANSFERSH(
         label = "transfer.sh",
-        supportedAuth = setOf(HostAuthentication.Basic::class),
+        supportedAuth = setOf(HostAuthentication.None::class, HostAuthentication.Basic::class),
         supportedPolicies = setOf(HostCapability.TTL, HostCapability.MAX_DOWNLOADS),
         canSelfHost = true,
         supportedVersions = setOf("1.6.0", "1.6.1", "1.7.0"),

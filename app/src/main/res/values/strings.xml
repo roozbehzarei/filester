@@ -125,6 +125,7 @@ You may obtain a copy of the License at
     <string name="host_config_placeholder_base_url" translatable="false">https://files.example.com</string>
     <string name="host_config_supporting_base_url">Enter the root URL of a self-hosted %1$s instance</string>
     <string name="host_config_section_authentication">Authentication</string>
+    <string name="host_config_section_authentication_optional">Authentication (optional)</string>
     <string name="host_config_label_api_key">API key</string>
     <string name="host_config_label_username">Username</string>
     <string name="host_config_label_password">Password</string>

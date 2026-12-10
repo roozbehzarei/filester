@@ -161,7 +161,14 @@ private fun HostConfigurationContent(
 
             if (hasAuthFields) {
                 Text(
-                    text = stringResource(R.string.host_config_section_authentication),
+                    text =
+                        stringResource(
+                            if (uiState.isAuthOptional) {
+                                R.string.host_config_section_authentication_optional
+                            } else {
+                                R.string.host_config_section_authentication
+                            },
+                        ),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(top = 4.dp),

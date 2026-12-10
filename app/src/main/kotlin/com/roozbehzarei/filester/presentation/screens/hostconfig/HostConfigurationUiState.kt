@@ -19,6 +19,7 @@ data class HostConfigurationUiState(
     val baseUrlError: UiText? = null,
     val supportsBasicAuth: Boolean = false,
     val supportsApiKeyAuth: Boolean = false,
+    val isAuthOptional: Boolean = false,
     val username: String = "",
     val password: String = "",
     val apiKey: String = "",

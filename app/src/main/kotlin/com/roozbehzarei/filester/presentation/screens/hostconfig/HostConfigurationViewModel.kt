@@ -59,6 +59,7 @@ class HostConfigurationViewModel(
                     baseUrlError = null,
                     supportsBasicAuth = HostAuthentication.Basic::class in supportedAuth,
                     supportsApiKeyAuth = HostAuthentication.ApiKey::class in supportedAuth,
+                    isAuthOptional = HostAuthentication.None::class in supportedAuth,
                     username = existingBasic?.username.orEmpty(),
                     password = existingBasic?.password.orEmpty(),
                     apiKey = existingApiKey?.key.orEmpty(),
