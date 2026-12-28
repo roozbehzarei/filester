@@ -30,7 +30,6 @@ class HostRepositoryImpl(
     private companion object {
         // Use the same key name as your previous release so existing installs keep their choice
         val ACTIVE_HOST_ID_KEY = stringPreferencesKey("host_provider")
-        val DEFAULT_HOST = Host.Hosted.LITTERBOX
 
         fun selfHostedIdKey(server: HostServer): String = "self_hosted_${server.name.lowercase()}_id"
 
@@ -43,10 +42,10 @@ class HostRepositoryImpl(
         return buildCatalog(preferences)
     }
 
-    override fun getActiveHostPreference(): Flow<Host> =
+    override fun getActiveHostPreference(): Flow<Host?> =
         dataStore.data.map { preferences ->
-            val activeId = preferences[ACTIVE_HOST_ID_KEY]
-            buildCatalog(preferences).find { it.id == activeId } ?: DEFAULT_HOST
+            val activeId = preferences[ACTIVE_HOST_ID_KEY] ?: return@map null
+            buildCatalog(preferences).find { it.id == activeId }
         }
 
     override suspend fun saveActiveHostPreference(hostId: String) {

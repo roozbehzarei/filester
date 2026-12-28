@@ -18,7 +18,10 @@ import kotlinx.coroutines.flow.Flow
 interface HostRepository {
     suspend fun getHosts(): List<Host>
 
-    fun getActiveHostPreference(): Flow<Host>
+    /**
+     * Emits the currently selected [Host], or `null` if none is saved or the saved ID is no longer available.
+     */
+    fun getActiveHostPreference(): Flow<Host?>
 
     suspend fun saveActiveHostPreference(hostId: String)
 

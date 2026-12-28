@@ -158,6 +158,12 @@ class UploadsViewModel(
         if (_uploadsUiState.value.uploadStatus.state == UploadState.RUNNING) return
         viewModelScope.launch {
             val activeHost = hostRepository.getActiveHostPreference().first()
+            if (activeHost == null) {
+                _uploadsUiState.update {
+                    it.copy(message = UiText.StringResource(R.string.main_snackbar_no_host_selected))
+                }
+                return@launch
+            }
             if (activeHost.server.supportedPolicies.isNotEmpty()) {
                 val initialPolicy = UploadPolicy()
                 _uploadsUiState.update {

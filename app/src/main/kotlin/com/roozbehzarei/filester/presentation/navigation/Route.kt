@@ -11,17 +11,21 @@
 package com.roozbehzarei.filester.presentation.navigation
 
 import androidx.navigation3.runtime.NavKey
-import androidx.savedstate.serialization.SavedStateConfiguration
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.modules.SerializersModule
-import kotlinx.serialization.modules.polymorphic
 
 /**
  * Sealed interface representing all navigation routes in the application.
  */
 @Serializable
 sealed interface Route : NavKey
+
+/**
+ * Serializable route object representing the first-launch welcome and host selection screen.
+ *
+ * @see FilesterNavHost for usage in navigation graph
+ */
+@Serializable
+data object WelcomeRoute : Route
 
 /**
  * Serializable route object representing the uploads screen destination.
@@ -45,11 +49,13 @@ data object SettingsRoute : Route
  * Serializable route representing the self-hosted host configuration screen destination.
  *
  * @property hostId Stable identifier of the self-hosted [com.roozbehzarei.filester.domain.model.Host] to configure.
+ * @property isOnboarding Whether the configuration flow originated from first-launch onboarding.
  * @see FilesterNavHost for usage in navigation graph
  */
 @Serializable
 data class HostConfigurationRoute(
     val hostId: String,
+    val isOnboarding: Boolean = false,
 ) : Route
 
 /**

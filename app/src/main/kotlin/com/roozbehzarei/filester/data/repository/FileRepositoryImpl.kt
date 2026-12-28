@@ -38,6 +38,8 @@ class FileRepositoryImpl(
 ) : FileRepository {
     override fun getFiles(): Flow<List<File>> = fileDao.getAll().map { entities -> entities.map { entity -> entity.toFile() } }
 
+    override suspend fun hasFiles(): Boolean = fileDao.hasFiles()
+
     override fun uploadFile(req: UploadRequest): Flow<UploadResult<String>> =
         when (req.host.server) {
             HostServer.LITTERBOX -> {

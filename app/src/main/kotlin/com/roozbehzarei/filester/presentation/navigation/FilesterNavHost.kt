@@ -25,6 +25,7 @@ import com.roozbehzarei.filester.presentation.screens.about.AboutScreen
 import com.roozbehzarei.filester.presentation.screens.hostconfig.HostConfigurationScreen
 import com.roozbehzarei.filester.presentation.screens.settings.SettingsScreen
 import com.roozbehzarei.filester.presentation.screens.uploads.UploadsScreen
+import com.roozbehzarei.filester.presentation.screens.welcome.WelcomeScreen
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -55,6 +56,19 @@ fun FilesterNavHost(
         },
         entryProvider =
             entryProvider {
+                entry<WelcomeRoute> {
+                    WelcomeScreen(
+                        onOnboardingComplete = { navigator.replaceAll(UploadsRoute) },
+                        onConfigureSelfHostedInstance = { host ->
+                            navigator.navigate(
+                                HostConfigurationRoute(
+                                    hostId = host.id,
+                                    isOnboarding = true,
+                                ),
+                            )
+                        },
+                    )
+                }
                 entry<UploadsRoute> {
                     UploadsScreen(
                         onNavigateToSettings = { navigator.navigate(SettingsRoute) },
@@ -74,6 +88,13 @@ fun FilesterNavHost(
                         hostId = key.hostId,
                         viewModel = koinViewModel(),
                         onNavigateUp = navigator::goBack,
+                        onSaveComplete = {
+                            if (key.isOnboarding) {
+                                navigator.replaceAll(UploadsRoute)
+                            } else {
+                                navigator.goBack()
+                            }
+                        },
                     )
                 }
                 entry<AboutRoute> {

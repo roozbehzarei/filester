@@ -25,6 +25,9 @@ interface FileDao {
     @Query("SELECT * FROM fileentity ORDER BY id DESC")
     fun getAll(): Flow<List<FileEntity>>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM FileEntity)")
+    suspend fun hasFiles(): Boolean
+
     @Delete
     suspend fun delete(file: FileEntity)
 }

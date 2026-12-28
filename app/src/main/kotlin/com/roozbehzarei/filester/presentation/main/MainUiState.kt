@@ -16,4 +16,5 @@ data class MainUiState(
     val isLoading: Boolean,
     val isDynamicColor: Boolean,
     val theme: Theme,
+    val shouldShowOnboarding: Boolean = false,
 )

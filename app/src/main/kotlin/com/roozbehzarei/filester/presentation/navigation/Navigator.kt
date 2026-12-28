@@ -33,6 +33,14 @@ class Navigator(
             backStack.removeLastOrNull()
         }
     }
+
+    fun replaceAll(route: Route) {
+        if (backStack.size == 1 && backStack.lastOrNull() == route) return
+        backStack.add(route)
+        while (backStack.size > 1) {
+            backStack.removeAt(0)
+        }
+    }
 }
 
 @Composable

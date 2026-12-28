@@ -18,6 +18,7 @@ import com.roozbehzarei.filester.domain.model.Host
 import com.roozbehzarei.filester.domain.model.HostAuthentication
 import com.roozbehzarei.filester.domain.model.HostConfiguration
 import com.roozbehzarei.filester.domain.repository.HostRepository
+import com.roozbehzarei.filester.domain.repository.UserPreferencesRepository
 import com.roozbehzarei.filester.presentation.UiText
 import io.ktor.http.URLProtocol
 import io.ktor.http.parseUrl
@@ -29,6 +30,7 @@ import kotlinx.coroutines.launch
 
 class HostConfigurationViewModel(
     private val hostRepository: HostRepository,
+    private val userPreferencesRepository: UserPreferencesRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(HostConfigurationUiState())
     val uiState: StateFlow<HostConfigurationUiState> = _uiState.asStateFlow()
@@ -130,6 +132,7 @@ class HostConfigurationViewModel(
                     ),
             )
             hostRepository.saveActiveHostPreference(host.id)
+            userPreferencesRepository.setOnboardingCompleted(true)
             _uiState.update { it.copy(isSaving = false, isSaved = true) }
         }
     }

@@ -23,6 +23,8 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.roozbehzarei.filester.domain.model.Theme
 import com.roozbehzarei.filester.presentation.FilesterApp
+import com.roozbehzarei.filester.presentation.navigation.UploadsRoute
+import com.roozbehzarei.filester.presentation.navigation.WelcomeRoute
 import com.roozbehzarei.filester.presentation.theme.FilesterAppTheme
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -54,7 +56,11 @@ class MainActivity : AppCompatActivity() {
                 dynamicColor = uiState.isDynamicColor,
                 darkTheme = isDarkTheme,
             ) {
-                FilesterApp()
+                if (!uiState.isLoading) {
+                    FilesterApp(
+                        startRoute = if (uiState.shouldShowOnboarding) WelcomeRoute else UploadsRoute,
+                    )
+                }
             }
         }
     }

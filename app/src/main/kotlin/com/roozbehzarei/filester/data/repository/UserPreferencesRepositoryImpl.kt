@@ -27,6 +27,7 @@ class UserPreferencesRepositoryImpl(
         val DYNAMIC_COLOR_KEY = booleanPreferencesKey("is_dynamic_colors")
         val THEME_KEY = intPreferencesKey("theme_mode")
         val TELEMETRY_KEY = booleanPreferencesKey("telemetry")
+        val ONBOARDING_COMPLETED_KEY = booleanPreferencesKey("onboarding_completed")
     }
 
     override fun getDynamicColorsPreference(): Flow<Boolean> =
@@ -44,6 +45,11 @@ class UserPreferencesRepositoryImpl(
             preferences[TELEMETRY_KEY] == true
         }
 
+    override fun isOnboardingCompleted(): Flow<Boolean> =
+        dataStore.data.map { preferences ->
+            preferences[ONBOARDING_COMPLETED_KEY] == true
+        }
+
     override suspend fun saveDynamicColorsPreference(isDynamic: Boolean) {
         dataStore.edit { preferences ->
             preferences[DYNAMIC_COLOR_KEY] = isDynamic
@@ -59,6 +65,12 @@ class UserPreferencesRepositoryImpl(
     override suspend fun saveTelemetryPreference(isEnabled: Boolean) {
         dataStore.edit { preferences ->
             preferences[TELEMETRY_KEY] = isEnabled
+        }
+    }
+
+    override suspend fun setOnboardingCompleted(isCompleted: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[ONBOARDING_COMPLETED_KEY] = isCompleted
         }
     }
 }

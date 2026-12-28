@@ -11,14 +11,17 @@
 package com.roozbehzarei.filester.domain.repository
 
 import com.roozbehzarei.filester.domain.model.File
-import com.roozbehzarei.filester.domain.model.Host
 import com.roozbehzarei.filester.domain.model.UploadRequest
 import com.roozbehzarei.filester.domain.model.UploadResult
-import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.flow.Flow
 
 interface FileRepository {
     fun getFiles(): Flow<List<File>>
+
+    /**
+     * Returns `true` if at least one uploaded file record exists in local history.
+     */
+    suspend fun hasFiles(): Boolean
 
     fun uploadFile(req: UploadRequest): Flow<UploadResult<String>>
 

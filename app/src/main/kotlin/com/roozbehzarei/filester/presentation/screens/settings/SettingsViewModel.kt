@@ -60,7 +60,7 @@ class SettingsViewModel(
                         isDynamicColor = false,
                         isTelemetryEnabled = false,
                         isMonitoringEnabled = monitoringConsent.value,
-                        activeHost = Host.Hosted.LITTERBOX,
+                        activeHost = null,
                     ),
             )
         }

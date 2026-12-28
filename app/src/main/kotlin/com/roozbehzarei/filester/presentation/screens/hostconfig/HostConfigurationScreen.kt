@@ -69,11 +69,12 @@ import org.koin.compose.viewmodel.koinViewModel
 fun HostConfigurationScreen(
     hostId: String,
     onNavigateUp: () -> Unit,
+    onSaveComplete: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HostConfigurationViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val latestOnNavigateUp by rememberUpdatedState(onNavigateUp)
+    val latestOnSaveComplete by rememberUpdatedState(onSaveComplete)
 
     LaunchedEffect(hostId) {
         viewModel.loadHost(hostId)
@@ -81,7 +82,7 @@ fun HostConfigurationScreen(
 
     LaunchedEffect(uiState.isSaved) {
         if (uiState.isSaved) {
-            latestOnNavigateUp()
+            latestOnSaveComplete()
         }
     }
 

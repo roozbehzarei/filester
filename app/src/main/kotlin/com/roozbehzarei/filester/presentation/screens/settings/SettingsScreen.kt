@@ -11,12 +11,9 @@
 package com.roozbehzarei.filester.presentation.screens.settings
 
 import android.app.LocaleConfig
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
 import android.os.Build
 import android.os.LocaleList
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -58,13 +55,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.roozbehzarei.filester.BuildConfig
@@ -73,6 +68,7 @@ import com.roozbehzarei.filester.domain.model.Host
 import com.roozbehzarei.filester.domain.model.Theme
 import com.roozbehzarei.filester.presentation.components.AppBar
 import com.roozbehzarei.filester.presentation.components.SingleChoiceDialog
+import com.roozbehzarei.filester.presentation.components.openHostWebsite
 import com.roozbehzarei.filester.presentation.theme.FilesterAppTheme
 import org.koin.compose.viewmodel.koinViewModel
 import java.util.Locale
@@ -85,7 +81,6 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val context = LocalContext.current
-    val resources = LocalResources.current
     val appLocales = remember(context) { getApplicationLocales(context) }
     val currentLocale = LocalConfiguration.current.locales.get(0)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -102,18 +97,7 @@ fun SettingsScreen(
         onMonitoringChange = { viewModel.saveMonitoringPref(it) },
         onHostProviderChange = { viewModel.saveHostProviderPref(it) },
         onConfigureSelfHostedInstance = onConfigureHost,
-        onHostWebsiteClick = { host ->
-            try {
-                context.startActivity(Intent(Intent.ACTION_VIEW, host.websiteUrl.toUri()))
-            } catch (_: ActivityNotFoundException) {
-                Toast
-                    .makeText(
-                        context,
-                        resources.getString(R.string.toast_app_not_found),
-                        Toast.LENGTH_SHORT,
-                    ).show()
-            }
-        },
+        onHostWebsiteClick = { host -> openHostWebsite(context, host) },
     )
 }
 
@@ -191,13 +175,11 @@ private fun SettingsContent(
                         .defaultMinSize(minHeight = 64.dp),
                 title = stringResource(R.string.settings_label_hosting_service),
                 description =
-                    stringResource(
-                        when (uiState.activeHost) {
-                            is Host.Hosted -> R.string.settings_host_hosted_label
-                            is Host.SelfHosted -> R.string.settings_host_self_hosted_label
-                        },
-                        uiState.activeHost.label,
-                    ),
+                    when (val activeHost = uiState.activeHost) {
+                        is Host.Hosted -> stringResource(R.string.settings_host_hosted_label, activeHost.label)
+                        is Host.SelfHosted -> stringResource(R.string.settings_host_self_hosted_label, activeHost.label)
+                        null -> stringResource(R.string.settings_host_none_selected)
+                    },
                 icon = Icons.Outlined.Cloud,
                 options = null,
                 onClick = { shouldShowHostBottomSheet = true },

@@ -14,15 +14,16 @@ import com.roozbehzarei.filester.presentation.main.MainViewModel
 import com.roozbehzarei.filester.presentation.screens.hostconfig.HostConfigurationViewModel
 import com.roozbehzarei.filester.presentation.screens.settings.SettingsViewModel
 import com.roozbehzarei.filester.presentation.screens.uploads.UploadsViewModel
+import com.roozbehzarei.filester.presentation.screens.welcome.WelcomeViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.dsl.module
 import org.koin.plugin.module.dsl.viewModel
 
-@OptIn(KoinExperimentalAPI::class)
 val presentationModule =
     module {
         viewModel<MainViewModel>()
         viewModel<UploadsViewModel>()
         viewModel<SettingsViewModel>()
         viewModel<HostConfigurationViewModel>()
+        viewModel<WelcomeViewModel>()
     }

@@ -18,6 +18,6 @@ data class SettingsUiState(
     val isDynamicColor: Boolean,
     val isTelemetryEnabled: Boolean,
     val isMonitoringEnabled: Boolean,
-    val activeHost: Host,
+    val activeHost: Host?,
     val hostsList: List<Host> = emptyList(),
 )

@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import com.roozbehzarei.filester.presentation.navigation.FilesterNavHost
+import com.roozbehzarei.filester.presentation.navigation.Route
 import com.roozbehzarei.filester.presentation.navigation.UploadsRoute
 import com.roozbehzarei.filester.presentation.navigation.rememberNavigator
 
@@ -37,14 +38,18 @@ val LocalSnackbarHostState =
  * Main composable function that serves as the entry point for the Filester application.
  * Sets up the navigation structure, top app bar, and floating action button (FAB).
  *
+ * @param modifier Optional [Modifier] applied to the root [Scaffold].
+ * @param startRoute Initial navigation destination displayed when launching the app.
  * @see Scaffold
  * @see FilesterNavHost
  */
-
 @Composable
-fun FilesterApp(modifier: Modifier = Modifier) {
+fun FilesterApp(
+    modifier: Modifier = Modifier,
+    startRoute: Route = UploadsRoute,
+) {
     val snackbarHostState = remember { SnackbarHostState() }
-    val navigator = rememberNavigator(startRoute = UploadsRoute)
+    val navigator = rememberNavigator(startRoute = startRoute)
 
     CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
         Scaffold(
