@@ -36,11 +36,6 @@ enum class HostServer(
         canSelfHost = true,
         supportedVersions = setOf("1.9.0", "1.9.1-0", "1.9.2", "1.9.3", "1.9.4", "1.9.5", "1.9.6", "1.9.7", "1.9.8", "1.9.9", "2.0.0"),
     ),
-    X0(
-        label = "0x",
-        supportedPolicies = emptySet(),
-        canSelfHost = false,
-    ),
     TRANSFERSH(
         label = "transfer.sh",
         supportedAuth = setOf(HostAuthentication.None::class, HostAuthentication.Basic::class),

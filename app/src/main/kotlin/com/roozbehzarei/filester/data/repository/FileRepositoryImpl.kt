@@ -16,7 +16,6 @@ import com.roozbehzarei.filester.data.mapper.toFileEntity
 import com.roozbehzarei.filester.data.network.litterbox.LitterboxApi
 import com.roozbehzarei.filester.data.network.transfersh.TransferShApi
 import com.roozbehzarei.filester.data.network.uguu.UguuApi
-import com.roozbehzarei.filester.data.network.x0.X0Api
 import com.roozbehzarei.filester.domain.model.File
 import com.roozbehzarei.filester.domain.model.HostServer
 import com.roozbehzarei.filester.domain.model.UploadRequest
@@ -32,7 +31,6 @@ class FileRepositoryImpl(
     private val fileDao: FileDao,
     private val litterBoxApi: Lazy<LitterboxApi>,
     private val uguuApi: Lazy<UguuApi>,
-    private val x0Api: Lazy<X0Api>,
     private val transferShApi: Lazy<TransferShApi>,
     private val hostRepository: Lazy<HostRepository>,
 ) : FileRepository {
@@ -50,10 +48,6 @@ class FileRepositoryImpl(
 
             HostServer.UGUU -> {
                 uguuApi.value.uploadFile(req.file, req.host.configuration.baseUrl)
-            }
-
-            HostServer.X0 -> {
-                x0Api.value.uploadFile(req.file, req.host.configuration.baseUrl)
             }
 
             HostServer.TRANSFERSH -> {

@@ -382,7 +382,7 @@ private fun SettingsContentPreview() {
                         isDynamicColor = false,
                         isTelemetryEnabled = false,
                         isMonitoringEnabled = true,
-                        activeHost = Host.Hosted.UGUU,
+                        activeHost = Host.Hosted.LITTERBOX,
                         hostsList = Host.Hosted.entries,
                     )
                 ),

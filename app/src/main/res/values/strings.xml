@@ -106,10 +106,6 @@ You may obtain a copy of the License at
     <string name="settings_host_self_hosted_description">Connect to your own %1$s instance</string>
     <string name="settings_hosting_service_litterbox" translatable="false">Litterbox</string>
     <string name="settings_hosting_service_litterbox_description">• The maximum allowed file size is 1 GB\n• Files expire after up to 72 hours\n✗ exe, scr, cpl, doc*, and jar extensions are not allowed</string>
-    <string name="settings_hosting_service_uguu" translatable="false">Uguu</string>
-    <string name="settings_hosting_service_uguu_description">• The maximum allowed file size is 128 MiB\n• Files expire after 3 hours\n✗ zip, 7z, rar, pdf, exe, msi, html, svg and jar extensions are not allowed</string>
-    <string name="settings_hosting_service_x0" translatable="false">x0</string>
-    <string name="settings_hosting_service_x0_description">• The maximum allowed file size is 1024 MiB\n• Files expire after 3 to 100 days, depending on size (smaller files are kept longer)</string>
     <string name="settings_label_language">Language</string>
     <string name="settings_label_theme">Theme</string>
     <string name="settings_label_dark">Dark</string>

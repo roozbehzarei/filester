@@ -211,7 +211,7 @@ private fun HostSelectionSheetHostedPreview() {
         Surface {
             HostSelectionBottomSheet(
                 hosts = previewHosts,
-                activeHost = Host.Hosted.UGUU,
+                activeHost = Host.Hosted.LITTERBOX,
                 onDismissRequest = {},
                 onApplyHostedHost = {},
                 onConfigureSelfHostedInstance = {},

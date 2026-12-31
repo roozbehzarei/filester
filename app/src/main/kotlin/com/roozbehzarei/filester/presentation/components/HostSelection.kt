@@ -408,8 +408,6 @@ private fun VersionTagCard(
 private fun Host.Hosted.descriptionRes(): Int =
     when (this) {
         Host.Hosted.LITTERBOX -> R.string.settings_hosting_service_litterbox_description
-        Host.Hosted.UGUU -> R.string.settings_hosting_service_uguu_description
-        Host.Hosted.X0 -> R.string.settings_hosting_service_x0_description
     }
 
 @Preview(showBackground = true)
@@ -442,7 +440,7 @@ private fun HostOptionsListPreview() {
                     hostedHosts = Host.Hosted.entries,
                     selfHostedHosts = previewSelfHosted,
                     isSelfHostedSelected = false,
-                    selectedHostedHost = Host.Hosted.UGUU,
+                    selectedHostedHost = Host.Hosted.LITTERBOX,
                     selectedSelfHostedHost = null,
                     onSelectHostedHost = {},
                     onSelectSelfHostedHost = {},

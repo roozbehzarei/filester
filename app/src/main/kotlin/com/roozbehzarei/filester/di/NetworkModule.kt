@@ -15,7 +15,6 @@ import com.roozbehzarei.filester.BuildConfig
 import com.roozbehzarei.filester.data.network.litterbox.LitterboxApi
 import com.roozbehzarei.filester.data.network.transfersh.TransferShApi
 import com.roozbehzarei.filester.data.network.uguu.UguuApi
-import com.roozbehzarei.filester.data.network.x0.X0Api
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.HttpTimeout
@@ -83,6 +82,5 @@ val networkModule =
         single { create(::createHttpClient) }
         single<LitterboxApi>()
         single<UguuApi>()
-        single<X0Api>()
         single<TransferShApi>()
     }

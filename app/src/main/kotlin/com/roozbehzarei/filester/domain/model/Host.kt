@@ -36,26 +36,6 @@ sealed interface Host {
                 ),
             websiteUrl = "https://litterbox.catbox.moe",
         ),
-        UGUU(
-            id = "uguu",
-            server = HostServer.UGUU,
-            configuration =
-                HostConfiguration(
-                    baseUrl = "https://uguu.se",
-                    authentication = setOf(HostAuthentication.None),
-                ),
-            websiteUrl = "https://uguu.se",
-        ),
-        X0(
-            id = "x0",
-            server = HostServer.X0,
-            configuration =
-                HostConfiguration(
-                    baseUrl = "https://x0.at",
-                    authentication = setOf(HostAuthentication.None),
-                ),
-            websiteUrl = "https://x0.at",
-        ),
         ;
 
         override val label: String
