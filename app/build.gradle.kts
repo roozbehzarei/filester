@@ -100,11 +100,6 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
-ksp {
-    arg("KOIN_CONFIG_CHECK", "true")
-    arg("KOIN_USE_COMPOSE_VIEWMODEL", "true")
-}
-
 // Dokka configuration for generating project documentation
 dokka {
     moduleName.set("Filester")
@@ -118,24 +113,14 @@ dokka {
         outputDirectory.set(layout.projectDirectory.dir("../docs/"))
     }
     dokkaSourceSets.configureEach {
-        suppress.set(name != "proprietaryRelease")
+        suppress.set(name != "fossRelease")
 
-        if (name == "proprietaryRelease") {
+        if (name == "fossRelease") {
             sourceLink {
-                localDirectory.set(file("src/main/java"))
-                remoteUrl("https://github.com/roozbehzarei/filester/tree/main/app/src/main/java")
+                localDirectory.set(layout.projectDirectory.dir("src"))
+                remoteUrl("https://github.com/roozbehzarei/filester/tree/main/app/src")
                 remoteLineSuffix.set("#L")
             }
-        }
-
-        // Suppress generated files
-        suppressGeneratedFiles.set(true)
-        // Define options for specific packages, overriding proprietary settings
-        perPackageOption {
-            // Regex matching Koin’s KSP-generated code packages
-            matchingRegex.set("org\\.koin\\.ksp\\.generated(\\..*)?")
-            // Hide any code in packages that match the regex
-            suppress.set(true)
         }
     }
 }
@@ -230,6 +215,4 @@ dependencies {
     // Firebase
     "proprietaryImplementation"(platform(libs.firebase.bom))
     "proprietaryImplementation"(libs.firebase.analytics)
-    // dokka
-    dokkaPlugin(libs.android.documentation.plugin)
 }
