@@ -195,8 +195,8 @@ dependencies {
     // Room
     implementation(libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)
-    // Preferences DataStore
-    implementation(libs.androidx.datastore.preferences)
+    // KSafe
+    implementation(libs.ksafe)
     // SplashScreen
     implementation(libs.androidx.core.splashscreen)
     // Browser

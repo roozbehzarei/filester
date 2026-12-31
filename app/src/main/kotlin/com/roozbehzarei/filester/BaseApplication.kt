@@ -11,12 +11,12 @@
 package com.roozbehzarei.filester
 
 import android.app.Application
-import com.roozbehzarei.filester.di.dataStoreModule
 import com.roozbehzarei.filester.di.databaseModule
 import com.roozbehzarei.filester.di.networkModule
 import com.roozbehzarei.filester.di.presentationModule
 import com.roozbehzarei.filester.di.repositoryModule
 import com.roozbehzarei.filester.di.serviceModule
+import com.roozbehzarei.filester.di.storageModule
 import com.roozbehzarei.filester.di.workerModule
 import com.roozbehzarei.filester.domain.repository.UserPreferencesRepository
 import com.roozbehzarei.filester.domain.service.AnalyticsService
@@ -51,7 +51,7 @@ class BaseApplication :
             workManagerFactory()
             modules(
                 databaseModule,
-                dataStoreModule,
+                storageModule,
                 networkModule,
                 repositoryModule,
                 serviceModule,

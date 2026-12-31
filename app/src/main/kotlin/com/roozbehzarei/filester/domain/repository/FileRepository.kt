@@ -18,11 +18,6 @@ import kotlinx.coroutines.flow.Flow
 interface FileRepository {
     fun getFiles(): Flow<List<File>>
 
-    /**
-     * Returns `true` if at least one uploaded file record exists in local history.
-     */
-    suspend fun hasFiles(): Boolean
-
     fun uploadFile(req: UploadRequest): Flow<UploadResult<String>>
 
     suspend fun saveFile(file: File)

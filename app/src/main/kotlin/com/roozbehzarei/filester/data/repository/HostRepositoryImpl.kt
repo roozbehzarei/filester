@@ -10,81 +10,82 @@
 
 package com.roozbehzarei.filester.data.repository
 
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.stringPreferencesKey
 import com.roozbehzarei.filester.domain.model.Host
 import com.roozbehzarei.filester.domain.model.HostAuthentication
 import com.roozbehzarei.filester.domain.model.HostConfiguration
 import com.roozbehzarei.filester.domain.model.HostServer
 import com.roozbehzarei.filester.domain.repository.HostRepository
+import eu.anifantakis.lib.ksafe.KSafeEncrypted
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
-import kotlinx.serialization.json.Json
 
 class HostRepositoryImpl(
-    private val dataStore: DataStore<Preferences>,
+    private val store: KSafeEncrypted,
 ) : HostRepository {
     private companion object {
-        // Use the same key name as your previous release so existing installs keep their choice
-        val ACTIVE_HOST_ID_KEY = stringPreferencesKey("host_provider")
+        const val ACTIVE_HOST_ID_KEY = "host_provider"
+        val selfHostedServers = HostServer.entries.filter { it.canSelfHost }
 
         fun selfHostedIdKey(server: HostServer): String = "self_hosted_${server.name.lowercase()}_id"
 
-        fun selfHostedConfigKey(server: HostServer): Preferences.Key<String> =
-            stringPreferencesKey("self_hosted_${server.name.lowercase()}_config")
+        fun selfHostedConfigKey(server: HostServer): String = "self_hosted_${server.name.lowercase()}_config"
     }
 
     override suspend fun getHosts(): List<Host> {
-        val preferences = dataStore.data.first()
-        return buildCatalog(preferences)
+        val configs =
+            selfHostedServers.associateWith { server ->
+                store.get<HostConfiguration?>(selfHostedConfigKey(server), null)
+            }
+        return buildCatalog(configs)
     }
 
-    override fun getActiveHostPreference(): Flow<Host?> =
-        dataStore.data.map { preferences ->
-            val activeId = preferences[ACTIVE_HOST_ID_KEY] ?: return@map null
-            buildCatalog(preferences).find { it.id == activeId }
+    override fun getActiveHostPreference(): Flow<Host?> {
+        val configFlows =
+            selfHostedServers.map { server ->
+                store
+                    .getFlow<HostConfiguration?>(selfHostedConfigKey(server), null)
+                    .map { config -> server to config }
+            }
+        val configsFlow = combine(configFlows) { entries -> entries.toMap() }
+        return combine(
+            store.getFlow<String?>(ACTIVE_HOST_ID_KEY, null),
+            configsFlow,
+        ) { activeId, configs ->
+            if (activeId == null) return@combine null
+            buildCatalog(configs).find { it.id == activeId }
         }
+    }
 
     override suspend fun saveActiveHostPreference(hostId: String) {
-        dataStore.edit { preferences ->
-            preferences[ACTIVE_HOST_ID_KEY] = hostId
-        }
+        store.put(ACTIVE_HOST_ID_KEY, hostId)
     }
 
     override suspend fun saveHostConfiguration(
         server: HostServer,
         configuration: HostConfiguration,
     ) {
-        dataStore.edit { preferences ->
-            preferences[selfHostedConfigKey(server)] = Json.encodeToString(configuration)
-        }
+        store.put(selfHostedConfigKey(server), configuration)
     }
 
     override suspend fun getById(id: String): Host? = getHosts().find { it.id == id }
 
-    private fun buildCatalog(preferences: Preferences): List<Host> {
+    private fun buildCatalog(configs: Map<HostServer, HostConfiguration?>): List<Host> {
         val selfHosted =
-            HostServer.entries
-                .filter { it.canSelfHost }
-                .map { server ->
-                    val configuration =
-                        preferences[selfHostedConfigKey(server)]?.let { json ->
-                            runCatching { Json.decodeFromString<HostConfiguration>(json) }.getOrNull()
-                        } ?: HostConfiguration(
+            selfHostedServers.map { server ->
+                val configuration =
+                    configs[server]
+                        ?: HostConfiguration(
                             baseUrl = "",
                             authentication = setOf(HostAuthentication.None),
                         )
-                    Host.SelfHosted(
-                        id = selfHostedIdKey(server),
-                        label = server.label,
-                        server = server,
-                        configuration = configuration,
-                    )
-                }
-
+                Host.SelfHosted(
+                    id = selfHostedIdKey(server),
+                    label = server.label,
+                    server = server,
+                    configuration = configuration,
+                )
+            }
         return Host.Hosted.entries + selfHosted
     }
 }

@@ -20,13 +20,9 @@ interface UserPreferencesRepository {
 
     fun getTelemetryPreference(): Flow<Boolean>
 
-    fun isOnboardingCompleted(): Flow<Boolean>
-
     suspend fun saveDynamicColorsPreference(isDynamic: Boolean)
 
     suspend fun saveThemePreference(theme: Theme)
 
     suspend fun saveTelemetryPreference(isEnabled: Boolean)
-
-    suspend fun setOnboardingCompleted(isCompleted: Boolean)
 }

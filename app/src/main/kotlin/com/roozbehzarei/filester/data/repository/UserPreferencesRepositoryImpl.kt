@@ -10,67 +10,39 @@
 
 package com.roozbehzarei.filester.data.repository
 
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.intPreferencesKey
 import com.roozbehzarei.filester.domain.model.Theme
 import com.roozbehzarei.filester.domain.repository.UserPreferencesRepository
+import eu.anifantakis.lib.ksafe.KSafePlain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 class UserPreferencesRepositoryImpl(
-    private val dataStore: DataStore<Preferences>,
+    private val store: KSafePlain,
 ) : UserPreferencesRepository {
     private companion object {
-        val DYNAMIC_COLOR_KEY = booleanPreferencesKey("is_dynamic_colors")
-        val THEME_KEY = intPreferencesKey("theme_mode")
-        val TELEMETRY_KEY = booleanPreferencesKey("telemetry")
-        val ONBOARDING_COMPLETED_KEY = booleanPreferencesKey("onboarding_completed")
+        const val DYNAMIC_COLOR_KEY = "is_dynamic_colors"
+        const val THEME_KEY = "theme_mode"
+        const val TELEMETRY_KEY = "telemetry"
     }
 
-    override fun getDynamicColorsPreference(): Flow<Boolean> =
-        dataStore.data.map { preferences ->
-            preferences[DYNAMIC_COLOR_KEY] == true
-        }
+    override fun getDynamicColorsPreference(): Flow<Boolean> = store.getFlow(DYNAMIC_COLOR_KEY, false)
 
     override fun getThemePreference(): Flow<Theme> =
-        dataStore.data.map { preferences ->
-            Theme.fromIndexOrDefault(preferences[THEME_KEY])
-        }
+        store
+            .getFlow(THEME_KEY, Theme.Default.index)
+            .map(Theme::fromIndexOrDefault)
 
-    override fun getTelemetryPreference(): Flow<Boolean> =
-        dataStore.data.map { preferences ->
-            preferences[TELEMETRY_KEY] == true
-        }
-
-    override fun isOnboardingCompleted(): Flow<Boolean> =
-        dataStore.data.map { preferences ->
-            preferences[ONBOARDING_COMPLETED_KEY] == true
-        }
+    override fun getTelemetryPreference(): Flow<Boolean> = store.getFlow(TELEMETRY_KEY, false)
 
     override suspend fun saveDynamicColorsPreference(isDynamic: Boolean) {
-        dataStore.edit { preferences ->
-            preferences[DYNAMIC_COLOR_KEY] = isDynamic
-        }
+        store.put(DYNAMIC_COLOR_KEY, isDynamic)
     }
 
     override suspend fun saveThemePreference(theme: Theme) {
-        dataStore.edit { preferences ->
-            preferences[THEME_KEY] = theme.index
-        }
+        store.put(THEME_KEY, theme.index)
     }
 
     override suspend fun saveTelemetryPreference(isEnabled: Boolean) {
-        dataStore.edit { preferences ->
-            preferences[TELEMETRY_KEY] = isEnabled
-        }
-    }
-
-    override suspend fun setOnboardingCompleted(isCompleted: Boolean) {
-        dataStore.edit { preferences ->
-            preferences[ONBOARDING_COMPLETED_KEY] = isCompleted
-        }
+        store.put(TELEMETRY_KEY, isEnabled)
     }
 }

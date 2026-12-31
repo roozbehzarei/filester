@@ -32,7 +32,7 @@ Adding or removing a file host touches six places, all under `app/src/main/kotli
 
 | File | Change                                                                                                                                                                           |
 | --- |----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `domain/model/HostProvider.kt` | Enum entry with a stable `id`. The `id` is persisted in DataStore, so never rename an existing one.                                                                              |
+| `domain/model/HostProvider.kt` | Enum entry with a stable `id`. The `id` is persisted in KSafe, so never rename an existing one.                                                                                  |
 | `data/network/<provider>/<Name>Api.kt` | Ktor multipart `post` returning `Flow<UploadResult<String>>`, progress reported via `onUpload`. Emits `expiresAt` (epoch ms) in `UploadResult.Success` from the server response if reported, falling back to the client-requested TTL when supported, or `0L` otherwise. |
 | `di/NetworkModule.kt` | Registered with `single<XApi>()`.                                                                                                                                                |
 | `data/repository/FileRepositoryImpl.kt` | A `Lazy<XApi>` constructor parameter and a `when` branch.                                                                                                                        |
