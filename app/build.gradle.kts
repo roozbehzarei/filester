@@ -33,7 +33,11 @@ if (isProprietaryDistribution) {
 
 android {
     namespace = "com.roozbehzarei.filester"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "com.roozbehzarei.filester"
@@ -149,7 +153,7 @@ spotless {
             .setEditorConfigPath(file(".editorconfig"))
             .customRuleSets(
                 listOf(
-                    "io.nlopez.compose.rules:ktlint:0.6.3",
+                    "io.nlopez.compose.rules:ktlint:0.6.10",
                 ),
             )
     }
@@ -174,12 +178,13 @@ dependencies {
     // Core
     implementation(libs.androidx.core.ktx)
     // Compose
-    implementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.material3)
-    implementation(libs.androidx.ui.tooling.preview)
-    debugImplementation(libs.androidx.ui.tooling)
-    implementation(libs.androidx.runtime)
+    implementation(libs.compose.animation)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.runtime)
+    implementation(libs.compose.ui)
+    implementation(libs.compose.ui.tooling.preview)
+    debugImplementation(libs.compose.ui.tooling)
     implementation(libs.androidx.material.icons.extended)
     // Activity
     implementation(libs.androidx.activity.compose)
@@ -189,7 +194,7 @@ dependencies {
     implementation(libs.jetbrains.navigation3.ui)
     implementation(libs.jetbrains.lifecycle.viewmodel.navigation3)
     // Lifecycle
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.jetbrains.lifecycle.viewmodel.compose)
     // WorkManager
     implementation(libs.androidx.work.runtime.ktx)
     // Room
