@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Roozbeh Zarei
+ * Copyright 2027 Roozbeh Zarei
  *
  * Licensed under the GNU General Public License, Version 3.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -7,6 +7,8 @@
  *
  *     https://www.gnu.org/licenses/gpl-3.0.en.html
  */
+
+import java.time.Year
 
 val appVersionName = "3.4.0"
 val isProprietaryDistribution =
@@ -126,7 +128,10 @@ dokka {
 }
 
 spotless {
-    val licenseNotice = rootProject.file("gradle/license-notice.txt").readText().trimEnd()
+    // Resolve $YEAR directly so Spotless overwrites the old year instead of creating a range.
+    val licenseNotice =
+        rootProject.file("gradle/license-notice.txt").readText().trimEnd()
+            .replace("\$YEAR", Year.now().toString())
     val kotlinHeader = "/*\n" + licenseNotice.lineSequence().joinToString("\n") { " * $it".trimEnd() } + "\n */\n\n"
     // Recognize our headers by author name without consuming other leading comments.
     val kotlinHeaderDelimiter = "(?!/\\*\\n \\* .*Roozbeh Zarei|[ \\t]*\\*).*\\S"
@@ -145,6 +150,8 @@ spotless {
 
     format("xml") {
         target("src/**/*.xml")
+        // Split headers that tools like Weblate collapse onto the root tag line (e.g. --><resources>).
+        replaceRegex("separateLicenseHeader", "(gpl-3\\.0\\.en\\.html\\n-->)[ \\t]*(<)", "$1\n\n$2")
         licenseHeader(
             "<!--\n$licenseNotice\n-->\n\n",
             "<(?!!--\\n.*Roozbeh Zarei)",
