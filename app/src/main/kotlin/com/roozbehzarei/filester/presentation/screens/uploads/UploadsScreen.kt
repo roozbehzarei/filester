@@ -167,11 +167,7 @@ fun UploadsScreen(
     }
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        RequestNotificationPermission()
-    }
-
-    if (BuildConfig.DEBUG && Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
-        RequestAccessLocalNetworkPermission()
+        RequestRuntimePermissions()
     }
 
     if (showUploadFailDialog) {
@@ -364,42 +360,26 @@ private fun UploadFailDialog(
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
-private fun RequestNotificationPermission() {
+private fun RequestRuntimePermissions() {
     val context = LocalContext.current
     val permissionLauncher =
         rememberLauncherForActivityResult(
-            contract = ActivityResultContracts.RequestPermission(),
+            contract = ActivityResultContracts.RequestMultiplePermissions(),
             onResult = {},
         )
 
     LaunchedEffect(Unit) {
-        if (ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.POST_NOTIFICATIONS,
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
-    }
-}
-
-@RequiresApi(Build.VERSION_CODES.CINNAMON_BUN)
-@Composable
-private fun RequestAccessLocalNetworkPermission() {
-    val context = LocalContext.current
-    val permissionLauncher =
-        rememberLauncherForActivityResult(
-            contract = ActivityResultContracts.RequestPermission(),
-            onResult = {},
-        )
-
-    LaunchedEffect(Unit) {
-        if (ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.ACCESS_LOCAL_NETWORK,
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            permissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+        val permissions =
+            buildList {
+                add(Manifest.permission.POST_NOTIFICATIONS)
+                if (BuildConfig.DEBUG && Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
+                    add(Manifest.permission.ACCESS_LOCAL_NETWORK)
+                }
+            }.filter { permission ->
+                ContextCompat.checkSelfPermission(context, permission) != PackageManager.PERMISSION_GRANTED
+            }
+        if (permissions.isNotEmpty()) {
+            permissionLauncher.launch(permissions.toTypedArray())
         }
     }
 }
