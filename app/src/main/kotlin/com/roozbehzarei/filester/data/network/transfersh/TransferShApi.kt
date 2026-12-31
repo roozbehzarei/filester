@@ -34,7 +34,9 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.URLBuilder
 import io.ktor.http.URLProtocol
+import io.ktor.http.encodedPath
 import io.ktor.http.isSuccess
 import io.ktor.http.parseUrl
 import kotlinx.coroutines.CancellationException
@@ -48,6 +50,8 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 
+private const val DIRECT_DOWNLOAD_SEGMENT = "get"
+
 /**
  * Ktor client for uploading and deleting files on self-hosted `dutchcoders/transfer.sh` instances.
  */
@@ -57,6 +61,8 @@ class TransferShApi(
     /**
      * Uploads [file] via multipart `POST` to [baseUrl] with optional Basic authentication,
      * retention days ([ttl]), and download limit ([maxDownloads]), emitting progress and result.
+     *
+     * Returned download URLs are normalized to direct `/get/` links to skip the landing page.
      */
     fun uploadFile(
         file: PlatformFile,
@@ -122,7 +128,8 @@ class TransferShApi(
                             0L
                         }
                     val deleteUrl = extractDeleteUrl(response.headers)
-                    send(UploadResult.Success(body, expiresAt, deleteUrl))
+                    val downloadUrl = toDirectDownloadUrl(rawUrl = body, baseUrl = baseUrl)
+                    send(UploadResult.Success(downloadUrl, expiresAt, deleteUrl))
                 } else {
                     send(UploadResult.Error(body.takeIf { it.isNotBlank() }))
                 }
@@ -201,3 +208,30 @@ class TransferShApi(
         const val DELETE_REQUEST_TIMEOUT_MS = 30_000L
     }
 }
+
+private fun toDirectDownloadUrl(
+    rawUrl: String,
+    baseUrl: String,
+): String {
+    val parsedUrl = parseUrl(rawUrl) ?: return rawUrl
+    val baseSegments = parseUrl(baseUrl)?.encodedPath?.splitPathSegments().orEmpty()
+    val urlSegments = parsedUrl.encodedPath.splitPathSegments()
+    if (urlSegments.size < baseSegments.size + 2 || urlSegments.take(baseSegments.size) != baseSegments) {
+        return rawUrl
+    }
+
+    val relativeSegments = urlSegments.drop(baseSegments.size)
+    if (relativeSegments.size >= 3 && relativeSegments[0] == DIRECT_DOWNLOAD_SEGMENT) {
+        return rawUrl
+    }
+
+    val trailingSlash = if (parsedUrl.encodedPath.endsWith('/')) "/" else ""
+    val newEncodedPath =
+        "/" + (baseSegments + DIRECT_DOWNLOAD_SEGMENT + relativeSegments).joinToString("/") + trailingSlash
+    return URLBuilder(parsedUrl)
+        .apply {
+            encodedPath = newEncodedPath
+        }.buildString()
+}
+
+private fun String.splitPathSegments(): List<String> = trim('/').split('/').filter { it.isNotEmpty() }
