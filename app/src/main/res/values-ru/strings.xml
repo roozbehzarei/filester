@@ -7,9 +7,7 @@ you may not use this file except in compliance with the License.
 You may obtain a copy of the License at
 
     https://www.gnu.org/licenses/gpl-3.0.en.html
--->
-
-<resources>
+--><resources>
     <string name="app_name">Filester</string>
     <string name="settings">Настройки</string>
     <string name="cancel">Отмена</string>
@@ -68,4 +66,7 @@ You may obtain a copy of the License at
     <string name="notif_title_upload_success">Загрузка завершена</string>
     <string name="notif_title_upload_cancelled">Загрузка отменена</string>
     <string name="notif_title_upload_failed">Ошибка загрузки</string>
+    <string name="next">Далее</string>
+    <string name="save">Сохранить</string>
+    <string name="upload">Загрузить</string>
 </resources>
