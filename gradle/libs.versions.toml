@@ -8,6 +8,7 @@ dokka = "2.3.1"
 core = "1.20.0"
 filekit = "0.17.1"
 firebaseBom = "35.3.0"
+google-services = "4.6.0"
 koin = "4.2.2"
 koin-plugin = "1.2.4"
 kotlin = "2.4.20"
@@ -68,6 +69,7 @@ ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+google-services = { id = "com.google.gms.google-services", version.ref = "google-services" }
 koin-compiler = { id = "io.insert-koin.compiler.plugin", version.ref = "koin-plugin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
