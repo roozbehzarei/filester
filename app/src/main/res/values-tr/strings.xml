@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <!--
 Copyright 2027 Roozbeh Zarei
 
@@ -6,10 +7,7 @@ you may not use this file except in compliance with the License.
 You may obtain a copy of the License at
 
     https://www.gnu.org/licenses/gpl-3.0.en.html
--->
-
-<resources>
-
+--><resources>
     <!-- Common -->
     <string name="app_name">Filester</string>
     <string name="settings">Ayarlar</string>
@@ -18,7 +16,6 @@ You may obtain a copy of the License at
     <string name="close">Kapat</string>
     <string name="toast_app_not_found">Bağlantı açılamadı</string>
     <string name="title_upload_error">Yükleme başarısız</string>
-
     <!-- Main Screen -->
     <string name="main_menu_about">Hakkında</string>
     <string name="main_text_upload_error">Bir hata oluştu. Lütfen tekrar deneyin.</string>
@@ -42,17 +39,13 @@ You may obtain a copy of the License at
     </plurals>
     <string name="main_text_expires_soon">Yakında dolacak</string>
     <string name="main_text_expired">Süresi doldu</string>
-
     <!-- About Screen -->
     <string name="about_button_donate">Bağış Yapın</string>
     <string name="about_button_privacy_policy">Gizlilik Politikası</string>
-
     <!-- Settings Screen -->
     <string name="settings_label_hosting_service">Dosya barındırma hizmeti</string>
     <string name="settings_action_open_website">%1$s web sitesini aç</string>
     <string name="settings_hosting_service_litterbox_description">• 1 GB\'a kadar dosya boyutuna izin verilir\n• Yüklemelerin süresi 72 saat sonra dolar\n✗ exe, scr, cpl, doc* ve jar uzantılarına izin verilmez</string>
-    <string name="settings_hosting_service_uguu_description">• 128 MiB\'a kadar dosya boyutuna izin verilir\n• Dosyaların süresi 3 saat sonra dolar\n✗ zip, 7z, rar, pdf, exe, msi, html, svg ve jar uzantılarına izin verilmez</string>
-    <string name="settings_hosting_service_x0_description">• 1024 MiB\'a kadar dosya boyutuna izin verilir\n• Dosyaların süresi boyutuna göre 3 ila 100 gün arasında dolar; daha küçük dosyalar daha uzun süre saklanır</string>
     <string name="settings_label_language">Dil</string>
     <string name="settings_label_theme">Tema</string>
     <string name="settings_label_dark">Koyu</string>
@@ -64,7 +57,6 @@ You may obtain a copy of the License at
     <string name="settings_description_telemetry">Uygulamanın nasıl kullanıldığını anlamamıza ve özellikleri geliştirmemize yardımcı olmak için anonim kullanım verilerini paylaşın.</string>
     <string name="settings_label_crash_report">Tanılama</string>
     <string name="settings_description_crash_report">Hataları gidermemize ve kararlılığı artırmamıza yardımcı olmak için anonim çökme raporları ve performans verileri gönderin.</string>
-
     <!-- Notifications -->
     <string name="notif_label_channel_name">Yükleme ilerlemesi durumu</string>
     <string name="notif_description_channel">Yükleme devam ederken, başarılı veya başarısız olduğunda bildir.</string>
@@ -73,5 +65,4 @@ You may obtain a copy of the License at
     <string name="notif_title_upload_success">Yükleme başarılı</string>
     <string name="notif_title_upload_cancelled">Yükleme iptal edildi</string>
     <string name="notif_title_upload_failed">Yükleme başarısız</string>
-
 </resources>

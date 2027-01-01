@@ -7,9 +7,7 @@ you may not use this file except in compliance with the License.
 You may obtain a copy of the License at
 
     https://www.gnu.org/licenses/gpl-3.0.en.html
--->
-
-<resources>
+--><resources>
     <string name="app_name">Filester</string>
     <string name="settings">Pengaturan</string>
     <string name="cancel">Batal</string>
@@ -59,7 +57,5 @@ You may obtain a copy of the License at
     <string name="main_text_expires_soon">Segera kedaluwarsa</string>
     <string name="main_text_expired">Kedaluwarsa</string>
     <string name="settings_hosting_service_litterbox_description">• Ukuran berkas maksimum yang diperbolehkan adalah 1 GB\n• Berkas akan kedaluwarsa setelah 72 jam\n✗ Ekstensi exe, scr, cpl, doc*, dan jar tidak diperbolehkan</string>
-    <string name="settings_hosting_service_uguu_description">• Ukuran berkas maksimum yang diperbolehkan adalah 128 MiB\n• Berkas akan kedaluwarsa setelah 3 jam\n✗ Ekstensi zip, 7z, rar, pdf, exe, msi, html, svg dan jar tidak diperbolehkan</string>
-    <string name="settings_hosting_service_x0_description">• Ukuran berkas maksimum yang diperbolehkan adalah 1024 MiB\n• Berkas akan kedaluwarsa setelah 3 hingga 100 hari, tergantung ukurannya (berkas yang lebih kecil akan disimpan lebih lama)</string>
     <string name="settings_label_hosting_service">Layanan hosting berkas</string>
 </resources>

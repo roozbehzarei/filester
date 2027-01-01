@@ -7,9 +7,7 @@ you may not use this file except in compliance with the License.
 You may obtain a copy of the License at
 
     https://www.gnu.org/licenses/gpl-3.0.en.html
--->
-
-<resources>
+--><resources>
     <string name="app_name">Filester</string>
     <string name="settings">Настройки</string>
     <string name="cancel">Отмена</string>
@@ -48,8 +46,6 @@ You may obtain a copy of the License at
     <string name="settings_label_hosting_service">Сервис для хранения файлов</string>
     <string name="settings_action_open_website">Открыть сайт %1$s</string>
     <string name="settings_hosting_service_litterbox_description">• Максимальный размер файла — 1 ГБ\n• Файлы удаляются через 72 часа\n✗ Расширения exe, scr, cpl, doc* и jar запрещены</string>
-    <string name="settings_hosting_service_uguu_description">• Максимальный размер файла — 128 МиБ\n• Файлы удаляются через 3 часа\n✗ Расширения zip, 7z, rar, pdf, exe, msi, html, svg и jar запрещены</string>
-    <string name="settings_hosting_service_x0_description">• Максимальный размер файла — 1024 МиБ\n• Файлы удаляются через 3–100 дней в зависимости от размера (меньшие файлы хранятся дольше)</string>
     <string name="settings_label_language">Язык</string>
     <string name="settings_label_theme">Тема</string>
     <string name="settings_label_dark">Тёмная</string>
