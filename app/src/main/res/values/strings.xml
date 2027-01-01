@@ -91,7 +91,7 @@ You may obtain a copy of the License at
     <string name="upload_policy_clear_max_downloads">Reset to unlimited</string>
 
     <!-- About Screen -->
-    <string name="about_text_copyleft" translatable="false">Copyleft © 2026 by Roozbeh Zarei</string>
+    <string name="about_text_copyleft" translatable="false">Copyleft © 2027 by Roozbeh Zarei</string>
     <string name="about_button_donate">Donate</string>
     <string name="about_button_privacy_policy">Privacy Policy</string>
 
