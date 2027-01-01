@@ -7,10 +7,7 @@ you may not use this file except in compliance with the License.
 You may obtain a copy of the License at
 
     https://www.gnu.org/licenses/gpl-3.0.en.html
--->
-
-<resources>
-
+--><resources>
     <!-- Common -->
     <string name="app_name">فایلستر</string>
     <string name="settings">تنظیمات</string>
@@ -19,7 +16,6 @@ You may obtain a copy of the License at
     <string name="close">بستن</string>
     <string name="toast_app_not_found">برنامه‌ای برای باز کردن پیوند یافت نشد</string>
     <string name="title_upload_error">بارگذاری ناموفق بود</string>
-
     <!-- Main Screen -->
     <string name="main_menu_about">درباره</string>
     <string name="main_text_upload_error">خطایی رخ داد. لطفاً دوباره تلاش کنید.</string>
@@ -43,17 +39,13 @@ You may obtain a copy of the License at
     </plurals>
     <string name="main_text_expires_soon">به‌زودی منقضی می‌شود</string>
     <string name="main_text_expired">منقضی‌شده</string>
-
     <!-- About Screen -->
     <string name="about_button_donate">حمایت مالی</string>
     <string name="about_button_privacy_policy">سیاست حریم خصوصی</string>
-
     <!-- Settings Screen -->
     <string name="settings_label_hosting_service">سرویس میزبانی فایل</string>
     <string name="settings_action_open_website">باز کردن وب‌سایت %1$s</string>
     <string name="settings_hosting_service_litterbox_description">• فایل تا حجم ۱ گیگابایت مجاز است\n• فایل‌های بارگذاری‌شده پس از نهایتا ۷۲ ساعت منقضی می‌شوند\n✗ پسوندهای .exe، .scr، .cpl، .doc* و .jar مجاز نیستند</string>
-    <string name="settings_hosting_service_uguu_description">• حداکثر حجم مجاز فایل ۱۲۸ مگابایت است\n• انقضای فایل‌ها پس از ۳ ساعت\n✗ پسوندهای zip، 7z، rar، pdf، exe، msi، html، svg و jar مجاز نیستند</string>
-    <string name="settings_hosting_service_x0_description">• حداکثر حجم مجاز فایل ۱۰۲۴ مگابایت است\n• انقضای فایل‌ها بسته به حجم، بین ۳ تا ۱۰۰ روز است؛ فایل‌های کوچک‌تر بیشتر نگهداری می‌شوند</string>
     <string name="settings_label_language">زبان</string>
     <string name="settings_label_theme">پوسته</string>
     <string name="settings_label_dark">تاریک</string>
@@ -65,7 +57,6 @@ You may obtain a copy of the License at
     <string name="settings_description_telemetry">به‌اشتراک‌گذاری ناشناس داده‌های استفاده برای کمک به درک نحوه استفاده از برنامه و بهبود ویژگی‌ها.</string>
     <string name="settings_label_crash_report">عیب‌یابی</string>
     <string name="settings_description_crash_report">ارسال گزارش‌های خرابی و داده‌های عملکرد به‌صورت ناشناس برای کمک به رفع باگ‌ها و بهبود پایداری برنامه.</string>
-
     <!-- Notifications -->
     <string name="notif_label_channel_name">وضعیت پیشرفت بارگذاری</string>
     <string name="notif_description_channel">اطلاع‌رسانی هنگام در جریان بودن، موفقیت‌آمیز بودن یا شکست بارگذاری.</string>
@@ -74,5 +65,4 @@ You may obtain a copy of the License at
     <string name="notif_title_upload_success">بارگذاری با موفقیت انجام شد</string>
     <string name="notif_title_upload_cancelled">بارگذاری لغو شد</string>
     <string name="notif_title_upload_failed">بارگذاری ناموفق بود</string>
-
 </resources>
