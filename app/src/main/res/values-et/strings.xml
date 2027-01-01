@@ -93,13 +93,11 @@ You may obtain a copy of the License at
     <string name="host_config_label_username">Kasutajanimi</string>
     <string name="host_config_label_password">Salasõna</string>
     <string name="host_config_error_url_required">Alusaadress on vajalik</string>
-    <string name="host_config_error_url_invalid">Sisesta korrektse http:// või https:// protokolliga võrguaadress</string>
     <string name="host_config_title">Seadista hosti</string>
     <string name="host_config_section_requirements">Nõuded</string>
     <string name="host_config_requirement_version">Ühilduvus versiooniga %1$s</string>
     <string name="host_config_requirement_version_range">Ühilduvus versioonidega %1$s kuni %2$s</string>
     <string name="host_config_label_base_url">Alusaadress</string>
-    <string name="host_config_supporting_base_url">Sisesta hosti aadress ilma üleslaadimise kaustata</string>
     <string name="settings_host_category_hosted">Välises hostingus</string>
     <string name="settings_host_category_self_hosted">Oma hostingus</string>
     <string name="settings_host_hosted_label">Välises hostingus %1$s</string>
