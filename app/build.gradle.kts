@@ -10,7 +10,7 @@
 
 import java.time.Year
 
-val appVersionName = "3.4.0"
+val appVersionName = "4.0.0-alpha1"
 val isProprietaryDistribution =
     providers.gradleProperty("isProprietaryDistribution")
         .map { it.toBoolean() }
@@ -45,7 +45,7 @@ android {
         applicationId = "com.roozbehzarei.filester"
         minSdk = 26
         targetSdk = 37
-        versionCode = 25
+        versionCode = 26
         versionName = appVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
